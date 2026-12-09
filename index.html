@@ -85,9 +85,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-xl font-bold text-slate-800 tracking-tight">速成輸入法與輔助字型練習測驗平台</h1>
-            <span class="hidden md:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">港澳教學標準版</span>
+            <span class="hidden md:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">圖片出題版</span>
           </div>
-          <p class="text-xs text-slate-500 hidden sm:block">校準輔助字型 · 左輸入右題目雙欄介面 · Google Sheet 自動收卷</p>
+          <p class="text-xs text-slate-500 hidden sm:block">輔助字形圖片出題 · 左輸入右題目雙欄介面 · Google Sheet 自動收卷</p>
         </div>
       </div>
 
@@ -138,7 +138,7 @@
             <p class="text-sm text-slate-500 mt-1">請先輸入班級與學號，完成後系統將自動記錄時間、準確字數與錯題分析，並同步成績。</p>
           </div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start">
-            ✓ 嚴格校準倉頡／速成輔助字型
+            ✓ 217 張速成輔助字形圖片題庫
           </span>
         </div>
 
@@ -164,16 +164,16 @@
         <div class="mb-8">
           <label class="block text-sm font-bold text-slate-700 mb-3">選擇練習或測驗模式</label>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- 模式 1：輔助字型字根練習 -->
+            <!-- 模式 1：輔助字型字根練習（圖片出題） -->
             <div onclick="selectMode('radical')" id="modeCard-radical"
               class="mode-card cursor-pointer rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 p-5 transition relative">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-2xl">🧩</span>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">基礎字根</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">圖片出題</span>
               </div>
               <h3 class="font-bold text-slate-800 text-base mb-1">輔助字型字根練習</h3>
               <p class="text-xs text-slate-600 leading-relaxed">
-                針對 24 個基本字根與高頻偏旁（如 <code class="bg-white px-1 rounded">艹(廿)</code>、<code class="bg-white px-1 rounded">广/礻(戈)</code>、<code class="bg-white px-1 rounded">夂(竹)</code>、<code class="bg-white px-1 rounded">卩(中)</code>、<code class="bg-white px-1 rounded">宀(十)</code>）進行鍵盤反應訓練。
+                以圖庫中 24 個基本字根共 217 張輔助字形圖片隨機出題，看圖按對應鍵盤進行反應訓練，並支援錯題重溫。
               </p>
             </div>
 
@@ -328,13 +328,13 @@
       </div>
     </section>
 
-    <!-- ==================== 畫面 2A：輔助字型字根練習區 ==================== -->
+    <!-- ==================== 畫面 2A：輔助字型字根練習區（圖片出題） ==================== -->
     <section id="radicalPracticeScreen" class="hidden max-w-5xl mx-auto space-y-5">
       <!-- 頂部固定狀態列 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20">
         <div class="flex items-center gap-2.5">
           <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm" id="radStudentBadge">1A - 01</span>
-          <span class="text-sm font-bold text-slate-700" id="radSessionTitle">輔助字型字根練習</span>
+          <span class="text-sm font-bold text-slate-700" id="radSessionTitle">輔助字型圖片練習</span>
         </div>
 
         <div class="flex items-center gap-5 sm:gap-8">
@@ -343,7 +343,7 @@
             <div id="radTimerDisplay" class="text-xl sm:text-2xl font-bold text-slate-800 font-mono">03:00</div>
           </div>
           <div class="text-center">
-            <div class="text-xs text-slate-500">準確字數</div>
+            <div class="text-xs text-slate-500">準確題數</div>
             <div id="radCorrectDisplay" class="text-xl sm:text-2xl font-bold text-emerald-600">0</div>
           </div>
           <div class="text-center">
@@ -388,19 +388,19 @@
           </div>
         </div>
 
-        <!-- 超大清晰輔助字型顯示 -->
-        <div class="py-2">
-          <div id="radTargetGlyph" class="text-7xl sm:text-8xl font-bold text-slate-800 select-none leading-tight">
-            艹
+        <!-- 圖片出題顯示區 -->
+        <div class="py-2 flex flex-col items-center">
+          <div id="radImageFrame" class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl border-2 border-slate-200 bg-white shadow-xs flex items-center justify-center p-3 select-none">
+            <img id="radTargetImage" src="" alt="輔助字形題目圖片" class="w-28 h-28 sm:w-32 sm:h-32 object-contain pointer-events-none select-none" />
           </div>
           <p id="radExampleText" class="text-sm sm:text-base text-slate-600 mt-3 font-medium">
-            草字頭（如：花、草、茶）
+            常見例字：花、草、茶
           </p>
         </div>
 
         <!-- 即時答題回饋列 -->
-        <div id="radFeedbackBanner" class="min-h-[2rem] flex items-center justify-center text-sm sm:text-base font-bold">
-          <span class="text-slate-400">請按實體鍵盤對應的英文鍵（A - Y），或直接點擊下方虛擬鍵盤</span>
+        <div id="radFeedbackBanner" class="min-h-[2.5rem] flex items-center justify-center text-sm sm:text-base font-bold">
+          <span class="text-slate-400">請觀察上方輔助字形圖片，按實體鍵盤對應的英文鍵（A - Y），或點擊下方虛擬鍵盤</span>
         </div>
 
         <!-- 四大分類圖例 -->
@@ -539,7 +539,7 @@
             🎉
           </div>
           <h2 class="text-2xl font-bold text-slate-800">練習 / 測驗完成！</h2>
-          <p class="text-sm text-slate-500 mt-1" id="resTimestamp">完成時間：2026-12-09 14:06:00</p>
+          <p class="text-sm text-slate-500 mt-1" id="resTimestamp">完成時間：2026-12-10 00:41:00</p>
         </div>
 
         <!-- 成績核心指標 -->
@@ -557,7 +557,7 @@
             <div id="resTimeUsed" class="text-base sm:text-lg font-bold text-slate-800">3分 / 02:45</div>
           </div>
           <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
-            <div class="text-xs text-emerald-700 font-bold mb-1">準確字數</div>
+            <div class="text-xs text-emerald-700 font-bold mb-1">準確字數 / 題數</div>
             <div id="resAccurateChars" class="text-2xl font-black text-emerald-700">128 字</div>
           </div>
         </div>
@@ -568,7 +568,7 @@
             <div id="resCpm" class="text-xl font-bold text-indigo-700">46 字/分</div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-center">
-            <div class="text-xs text-slate-500 mb-1">總輸入字數</div>
+            <div class="text-xs text-slate-500 mb-1">總輸入數</div>
             <div id="resTotalChars" class="text-xl font-bold text-slate-800">132 字</div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-center">
@@ -626,15 +626,15 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <h3 class="text-lg font-bold text-slate-800">📖 倉頡 / 速成 24 字根與輔助字型對照表（依實體鍵盤三行排列）</h3>
-          <p class="text-xs text-slate-500">已嚴格校準所有輔助字型歸類（如：艹 屬 廿T、广/礻 屬 戈I、夂 屬 竹H、卩 屬 中L、宀 屬 十J、⺼/爫/冂/冖 屬 月B）</p>
+          <h3 class="text-lg font-bold text-slate-800">📖 倉頡 / 速成 24 字根與輔助字型圖片對照表（依實體鍵盤三行排列）</h3>
+          <p class="text-xs text-slate-500">顯示題庫內全部 217 張輔助字形圖片（難 X 與重 Z 為特殊鍵，無輔助字形）</p>
         </div>
         <button onclick="closeReferenceModal()" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">
           ✕
         </button>
       </div>
       <div class="p-5 overflow-y-auto space-y-6" id="referenceGrid">
-        <!-- 由 JS 動態填入依鍵盤三行排列的對照卡片 -->
+        <!-- 由 JS 動態填入依鍵盤三行排列的圖片對照卡片 -->
       </div>
     </div>
   </div>
@@ -771,156 +771,58 @@
       ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
     ];
 
-    // 嚴格校準的 24 基本字根與輔助字型資料庫
+    // 對應 typing 資料夾內 24 個基本字根圖片（共 217 張）與特殊鍵
     const CANGJIE_RADICALS = [
       // 第一行（10鍵）：Q W E R T Y U I O P
-      { key: 'Q', root: '手', group: '人體類', aux: ['手', '扌', '才', '龵', '毛', '看（上部）'], desc: '手字旁、提手旁(扌)、才字形、看字上部(龵)、毛字形' },
-      { key: 'W', root: '田', group: '字形類', aux: ['田', '囗', '四', '甲', '由', '申', '母', '毋'], desc: '田字旁、大口框(囗)、四、甲、由、申、母、毋' },
-      { key: 'E', root: '水', group: '哲理類', aux: ['水', '氵', '氺', '又', '叉', '双'], desc: '水字旁、三點水(氵)、下水底(氺)、又、叉、双' },
-      { key: 'R', root: '口', group: '人體類', aux: ['口', '吅', '品'], desc: '口字旁、雙口(吅)、品字形' },
-      { key: 'T', root: '廿', group: '字形類', aux: ['廿', '艹', '廾', '卌', '共', '昔', '曲'], desc: '廿字形、草字頭(艹)、弄字底(廾)、卌、共、昔、曲' },
-      { key: 'Y', root: '卜', group: '字形類', aux: ['卜', '⺊', '訁', '疒', '辶', '亠', '斗', '主（點）'], desc: '卜字旁、言字旁(訁)、病字旁(疒)、走之底(辶)、點橫頭(亠)、斗、主字點' },
-      { key: 'U', root: '山', group: '字形類', aux: ['山', '凵', '屮', '屯', '屰'], desc: '山字旁、凶字框(凵)、草芽形(屮)、屯、屰' },
-      { key: 'I', root: '戈', group: '筆畫類', aux: ['戈', '广', '礻', 'ム', '厶', '厷'], desc: '戈字旁、廣字頭(广)、示字旁(礻)、ム、厶、厷' },
-      { key: 'O', root: '人', group: '人體類', aux: ['人', '亻', '入', '八', '乂', '𠂉', '亼', '丘'], desc: '人字旁、單人旁(亻)、入、八、乂、𠂉、亼、丘' },
-      { key: 'P', root: '心', group: '人體類', aux: ['心', '忄', '㣺', '必', '匕', '七', '弋', '勹', '勻'], desc: '心字旁、豎心旁(忄)、心字底(㣺)、必、匕、七、弋、勹、勻' },
+      { key: 'Q', root: '手', group: '人體類', count: 10, hint: '常見例字：拿、打、找、把、看、毛' },
+      { key: 'W', root: '田', group: '字形類', count: 4, hint: '常見例字：男、思、國、園、母、每' },
+      { key: 'E', root: '水', group: '哲理類', count: 10, hint: '常見例字：永、河、海、求、友、取' },
+      { key: 'R', root: '口', group: '人體類', count: 1, hint: '常見例字：吃、喝、唱、品' },
+      { key: 'T', root: '廿', group: '字形類', count: 16, hint: '常見例字：世、花、草、開、共、曲' },
+      { key: 'Y', root: '卜', group: '字形類', count: 10, hint: '常見例字：外、說、道、遠、京、高' },
+      { key: 'U', root: '山', group: '字形類', count: 6, hint: '常見例字：島、岸、出、凶、逆' },
+      { key: 'I', root: '戈', group: '筆畫類', count: 5, hint: '常見例字：戰、成、店、府、私、公' },
+      { key: 'O', root: '人', group: '人體類', count: 14, hint: '常見例字：你、他、內、全、八、文' },
+      { key: 'P', root: '心', group: '人體類', count: 18, hint: '常見例字：思、快、情、化、北、勻' },
 
       // 第二行（9鍵）：A S D F G H J K L
-      { key: 'A', root: '日', group: '哲理類', aux: ['日', '曰', '巴', '巳'], desc: '日字旁、扁日(曰)、巴、巳（日變體）' },
-      { key: 'S', root: '尸', group: '字形類', aux: ['尸', '戶', '尺', '匚', 'コ', '己', '已', '巳', '司', '耳', '馬（上部）', '長'], desc: '尸字頭、戶字頭、尺、三框(匚)、コ、己、已、巳、司、耳、馬字上部、長' },
-      { key: 'D', root: '木', group: '哲理類', aux: ['木', '朩', '寸', '皮', '本', '未', '末'], desc: '木字旁、朩、寸（部分變體）、皮、本、未、末' },
-      { key: 'F', root: '火', group: '哲理類', aux: ['火', '灬', '小', '⺌', '业', '米', '光', '半'], desc: '火字旁、四點底(灬)、小、小字頭(⺌)、业、米、光、半' },
-      { key: 'G', root: '土', group: '哲理類', aux: ['土', '士', '去', '走（上部）', '赤'], desc: '土字旁、士字形、去、走字上部、赤' },
-      { key: 'H', root: '竹', group: '筆畫類', aux: ['竹', '⺮', '夂', '彳', '彡', '丿'], desc: '竹字旁、竹字頭(⺮)、折文旁(夂)、雙人旁(彳)、三撇(彡)、單撇(丿)' },
-      { key: 'J', root: '十', group: '筆畫類', aux: ['十', '宀', '穴', '干', '丰', '古', '支'], desc: '十字形、寶蓋頭(宀)、穴字頭(穴)、干、丰、古、支' },
-      { key: 'K', root: '大', group: '筆畫類', aux: ['大', '尤', '犭', '父', '文', 'ナ', '九', '力', '病'], desc: '大字頭、尤、反犬旁(犭)、父、文、ナ、九、力、病（交叉部件）' },
-      { key: 'L', root: '中', group: '筆畫類', aux: ['中', '丨', '卩', '衤', '虫', '串', '書（上部）'], desc: '中字形、單豎(丨)、單耳旁(卩)、衣字旁(衤)、虫、串、書字上部' },
+      { key: 'A', root: '日', group: '哲理類', count: 4, hint: '常見例字：明、時、書、最、巴' },
+      { key: 'S', root: '尸', group: '字形類', count: 12, hint: '常見例字：屋、房、區、司、耳、長' },
+      { key: 'D', root: '木', group: '哲理類', count: 8, hint: '常見例字：林、校、村、寸、才、力' },
+      { key: 'F', root: '火', group: '哲理類', count: 11, hint: '常見例字：炎、熱、照、小、常、光' },
+      { key: 'G', root: '土', group: '哲理類', count: 4, hint: '常見例字：地、場、吉、志、聲' },
+      { key: 'H', root: '竹', group: '筆畫類', count: 7, hint: '常見例字：笑、筆、第、行、形、反' },
+      { key: 'J', root: '十', group: '筆畫類', count: 4, hint: '常見例字：千、古、家、安、字' },
+      { key: 'K', root: '大', group: '筆畫類', count: 7, hint: '常見例字：太、天、犬、交、病、痛' },
+      { key: 'L', root: '中', group: '筆畫類', count: 7, hint: '常見例字：忠、串、引、尹、衫、補' },
 
       // 第三行（7鍵）：Z X C V B N M
-      { key: 'Z', root: '重', group: '特殊鍵', aux: ['重'], desc: '特殊重碼鍵（非一般字根）', isSpecial: true },
-      { key: 'X', root: '難', group: '特殊鍵', aux: ['難'], desc: '特殊難字鍵（非一般字根）', isSpecial: true },
-      { key: 'C', root: '金', group: '哲理類', aux: ['金', '釒', '八', '丷', '儿', '四（下部）', '匹'], desc: '金字旁(釒)、八字底、倒八點(丷)、儿、四字下部、匹' },
-      { key: 'V', root: '女', group: '字形類', aux: ['女', 'く', '巛', '巡', '衣（下部）', '良（下部）', '氏'], desc: '女字旁、撇點折(く)、三拐(巛)、巡、衣字下部、良字下部、氏' },
-      { key: 'B', root: '月', group: '哲理類', aux: ['月', '⺼', '丹', '爫', '禸', '冂', '冖', '⺆', '罒', '且', '用'], desc: '月字旁、提肉旁(⺼)、丹、爪字頭(爫)、禸、同字框(冂)、禿寶蓋(冖)、冉字框(⺆)、橫目(罒)、且、用' },
-      { key: 'N', root: '弓', group: '筆畫類', aux: ['弓', '乛', '乙', '了', '子', '孑', 'マ', '予', '疋', '及', '乃', '久'], desc: '弓字旁、橫折鉤(乛)、乙、了、子、孑、マ、予、疋、及、乃、久' },
-      { key: 'M', root: '一', group: '筆畫類', aux: ['一', '厂', '工', '王', '玉', '五', '石', '百', '面', '西', '歹', '而', '雨'], desc: '單橫(一)、廠字頭(厂)、工、王、玉、五、石、百、面、西、歹、而、雨' },
+      { key: 'Z', root: '重', group: '特殊鍵', count: 0, hint: '特殊重碼鍵（無輔助字形圖片）', isSpecial: true },
+      { key: 'X', root: '難', group: '特殊鍵', count: 0, hint: '特殊難字鍵（無輔助字形圖片）', isSpecial: true },
+      { key: 'C', root: '金', group: '哲理類', count: 8, hint: '常見例字：銀、鐵、前、曾、八、兒' },
+      { key: 'V', root: '女', group: '字形類', count: 11, hint: '常見例字：好、媽、巡、順、比、氏' },
+      { key: 'B', root: '月', group: '哲理類', count: 21, hint: '常見例字：明、朋、同、軍、夕、爪' },
+      { key: 'N', root: '弓', group: '筆畫類', count: 12, hint: '常見例字：張、引、也、乙、了、子' },
+      { key: 'M', root: '一', group: '筆畫類', count: 7, hint: '常見例字：三、王、原、工、丁' },
     ];
 
-    // 輔助字型字根練習題庫（涵蓋 24 基本字根與所有核心校準偏旁）
-    const RADICAL_QUIZ_POOL = [
-      // Q 手
-      { glyph: '手', key: 'Q', root: '手', group: '人體類', type: '基本字根', example: '手（如：拿、拳、掌）' },
-      { glyph: '扌', key: 'Q', root: '手', group: '人體類', type: '輔助字型', example: '提手旁（如：打、找、把）' },
-      { glyph: '龵', key: 'Q', root: '手', group: '人體類', type: '輔助字型', example: '看字上部（如：看、拜）' },
-      { glyph: '毛', key: 'Q', root: '手', group: '人體類', type: '輔助字型', example: '毛字形（如：毛、筆、尾）' },
-      // W 田
-      { glyph: '田', key: 'W', root: '田', group: '字形類', type: '基本字根', example: '田（如：男、思、留）' },
-      { glyph: '囗', key: 'W', root: '田', group: '字形類', type: '輔助字型', example: '大口框（如：國、園、圖）' },
-      { glyph: '母', key: 'W', root: '田', group: '字形類', type: '輔助字型', example: '母字形（如：母、每、毒）' },
-      // E 水
-      { glyph: '水', key: 'E', root: '水', group: '哲理類', type: '基本字根', example: '水（如：永、冰、泉）' },
-      { glyph: '氵', key: 'E', root: '水', group: '哲理類', type: '輔助字型', example: '三點水（如：河、海、清）' },
-      { glyph: '氺', key: 'E', root: '水', group: '哲理類', type: '輔助字型', example: '下水底（如：求、泰、錄）' },
-      { glyph: '又', key: 'E', root: '水', group: '哲理類', type: '輔助字型', example: '又字形（如：友、反、取）' },
-      // R 口
-      { glyph: '口', key: 'R', root: '口', group: '人體類', type: '基本字根', example: '口（如：吃、喝、唱）' },
-      // T 廿（艹 歸於 廿）
-      { glyph: '廿', key: 'T', root: '廿', group: '字形類', type: '基本字根', example: '廿（如：世、甘、某）' },
-      { glyph: '艹', key: 'T', root: '廿', group: '字形類', type: '輔助字型', example: '草字頭（如：花、草、茶）' },
-      { glyph: '廾', key: 'T', root: '廿', group: '字形類', type: '輔助字型', example: '弄字底（如：開、弄、弊）' },
-      { glyph: '共', key: 'T', root: '廿', group: '字形類', type: '輔助字型', example: '共字頭（如：共、黃、恭）' },
-      // Y 卜
-      { glyph: '卜', key: 'Y', root: '卜', group: '字形類', type: '基本字根', example: '卜（如：外、處、佔）' },
-      { glyph: '訁', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '言字旁（如：說、話、請）' },
-      { glyph: '疒', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '病字旁（如：病、痛、瘦）' },
-      { glyph: '辶', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '走之底（如：道、遠、近）' },
-      { glyph: '亠', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '點橫頭（如：京、高、交）' },
-      // U 山
-      { glyph: '山', key: 'U', root: '山', group: '字形類', type: '基本字根', example: '山（如：島、岸、峰）' },
-      { glyph: '凵', key: 'U', root: '山', group: '字形類', type: '輔助字型', example: '凶字框（如：凶、出、畫）' },
-      { glyph: '屮', key: 'U', root: '山', group: '字形類', type: '輔助字型', example: '草芽形（如：逆、塑）' },
-      // I 戈（广、礻 歸於 戈）
-      { glyph: '戈', key: 'I', root: '戈', group: '筆畫類', type: '基本字根', example: '戈（如：戰、戲、成）' },
-      { glyph: '广', key: 'I', root: '戈', group: '筆畫類', type: '輔助字型', example: '廣字頭（如：店、床、府）' },
-      { glyph: '礻', key: 'I', root: '戈', group: '筆畫類', type: '輔助字型', example: '示字旁（如：神、福、社）' },
-      { glyph: '厶', key: 'I', root: '戈', group: '筆畫類', type: '輔助字型', example: '私字旁（如：私、去、公）' },
-      // O 人
-      { glyph: '人', key: 'O', root: '人', group: '人體類', type: '基本字根', example: '人（如：從、眾、今）' },
-      { glyph: '亻', key: 'O', root: '人', group: '人體類', type: '輔助字型', example: '單人旁（如：你、他、們）' },
-      { glyph: '入', key: 'O', root: '人', group: '人體類', type: '輔助字型', example: '入字形（如：內、全、兩）' },
-      { glyph: '乂', key: 'O', root: '人', group: '人體類', type: '輔助字型', example: '交叉形（如：文、義、區）' },
-      // P 心
-      { glyph: '心', key: 'P', root: '心', group: '人體類', type: '基本字根', example: '心（如：思、想、念）' },
-      { glyph: '忄', key: 'P', root: '心', group: '人體類', type: '輔助字型', example: '豎心旁（如：快、慢、情）' },
-      { glyph: '㣺', key: 'P', root: '心', group: '人體類', type: '輔助字型', example: '心字底（如：恭、慕、添）' },
-      { glyph: '匕', key: 'P', root: '心', group: '人體類', type: '輔助字型', example: '匕首形（如：化、花、北）' },
-      // A 日
-      { glyph: '日', key: 'A', root: '日', group: '哲理類', type: '基本字根', example: '日（如：明、時、早）' },
-      { glyph: '曰', key: 'A', root: '日', group: '哲理類', type: '輔助字型', example: '扁日形（如：書、冒、最）' },
-      { glyph: '巴', key: 'A', root: '日', group: '哲理類', type: '輔助字型', example: '巴字形（如：把、爸、色）' },
-      // S 尸
-      { glyph: '尸', key: 'S', root: '尸', group: '字形類', type: '基本字根', example: '尸（如：屋、層、居）' },
-      { glyph: '戶', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '戶字頭（如：房、扇、所）' },
-      { glyph: '匚', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '三框形（如：區、醫、匹）' },
-      { glyph: '耳', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '耳字旁（如：聞、聯、取）' },
-      // D 木
-      { glyph: '木', key: 'D', root: '木', group: '哲理類', type: '基本字根', example: '木（如：林、森、校）' },
-      { glyph: '皮', key: 'D', root: '木', group: '哲理類', type: '輔助字型', example: '皮字形（如：皮、波、破）' },
-      // F 火
-      { glyph: '火', key: 'F', root: '火', group: '哲理類', type: '基本字根', example: '火（如：炎、燈、燒）' },
-      { glyph: '灬', key: 'F', root: '火', group: '哲理類', type: '輔助字型', example: '四點底（如：熱、照、點）' },
-      { glyph: '⺌', key: 'F', root: '火', group: '哲理類', type: '輔助字型', example: '小字頭（如：常、當、光）' },
-      { glyph: '米', key: 'F', root: '火', group: '哲理類', type: '輔助字型', example: '米字旁（如：粉、粒、精）' },
-      // G 土
-      { glyph: '土', key: 'G', root: '土', group: '哲理類', type: '基本字根', example: '土（如：地、場、城）' },
-      { glyph: '士', key: 'G', root: '土', group: '哲理類', type: '輔助字型', example: '士字形（如：吉、志、聲）' },
-      // H 竹（夂 歸於 竹）
-      { glyph: '竹', key: 'H', root: '竹', group: '筆畫類', type: '基本字根', example: '竹（如：竹、竿、籃）' },
-      { glyph: '⺮', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '竹字頭（如：笑、筆、第）' },
-      { glyph: '夂', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '折文旁（如：冬、各、夏）' },
-      { glyph: '彳', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '雙人旁（如：行、很、得）' },
-      { glyph: '彡', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '三撇形（如：形、影、彩）' },
-      // J 十（宀、穴 歸於 十）
-      { glyph: '十', key: 'J', root: '十', group: '筆畫類', type: '基本字根', example: '十（如：千、古、早）' },
-      { glyph: '宀', key: 'J', root: '十', group: '筆畫類', type: '輔助字型', example: '寶蓋頭（如：家、安、字）' },
-      { glyph: '穴', key: 'J', root: '十', group: '筆畫類', type: '輔助字型', example: '穴字頭（如：空、穿、究）' },
-      // K 大
-      { glyph: '大', key: 'K', root: '大', group: '筆畫類', type: '基本字根', example: '大（如：太、天、美）' },
-      { glyph: '犭', key: 'K', root: '大', group: '筆畫類', type: '輔助字型', example: '反犬旁（如：狗、貓、獨）' },
-      { glyph: '力', key: 'K', root: '大', group: '筆畫類', type: '輔助字型', example: '力字形（如：動、助、加）' },
-      { glyph: '九', key: 'K', root: '大', group: '筆畫類', type: '輔助字型', example: '九字形（如：九、丸、軌）' },
-      // L 中（卩 歸於 中）
-      { glyph: '中', key: 'L', root: '中', group: '筆畫類', type: '基本字根', example: '中（如：忠、串、貴）' },
-      { glyph: '丨', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '單豎筆（如：舊、引、師）' },
-      { glyph: '卩', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '單耳旁（如：印、即、節）' },
-      { glyph: '衤', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '衣字旁（如：衫、補、被）' },
-      { glyph: '虫', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '虫字旁（如：蛇、蜂、雖）' },
-      // C 金
-      { glyph: '金', key: 'C', root: '金', group: '哲理類', type: '基本字根', example: '金（如：全、釜、鑑）' },
-      { glyph: '釒', key: 'C', root: '金', group: '哲理類', type: '輔助字型', example: '金字旁（如：銀、鐵、鐘）' },
-      { glyph: '丷', key: 'C', root: '金', group: '哲理類', type: '輔助字型', example: '倒八點（如：前、曾、單）' },
-      // V 女
-      { glyph: '女', key: 'V', root: '女', group: '字形類', type: '基本字根', example: '女（如：好、媽、姐）' },
-      { glyph: 'く', key: 'V', root: '女', group: '字形類', type: '輔助字型', example: '撇點折（如：巡、災、巢）' },
-      { glyph: '巛', key: 'V', root: '女', group: '字形類', type: '輔助字型', example: '三拐形（如：川、順、災）' },
-      // B 月
-      { glyph: '月', key: 'B', root: '月', group: '哲理類', type: '基本字根', example: '月（如：明、朋、期）' },
-      { glyph: '⺼', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '提肉旁（如：肝、肚、肥）' },
-      { glyph: '爫', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '爪字頭（如：采、受、愛）' },
-      { glyph: '冂', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '同字框（如：同、周、內）' },
-      { glyph: '冖', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '禿寶蓋（如：軍、冠、寫）' },
-      { glyph: '⺆', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '冉字框（如：骨、冉、再）' },
-      { glyph: '罒', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '橫目旁（如：買、羅、罪）' },
-      // N 弓
-      { glyph: '弓', key: 'N', root: '弓', group: '筆畫類', type: '基本字根', example: '弓（如：張、引、強）' },
-      { glyph: '子', key: 'N', root: '弓', group: '筆畫類', type: '輔助字型', example: '子字旁（如：孩、孫、字）' },
-      { glyph: '乛', key: 'N', root: '弓', group: '筆畫類', type: '輔助字型', example: '橫折鉤（如：買、寫、也）' },
-      // M 一
-      { glyph: '一', key: 'M', root: '一', group: '筆畫類', type: '基本字根', example: '一（如：三、王、天）' },
-      { glyph: '厂', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '廠字頭（如：原、厚、歷）' },
-      { glyph: '王', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '王字旁（如：理、球、現）' },
-      { glyph: '雨', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '雨字頭（如：雪、雷、雲）' },
-    ];
+    // 由 typing 資料夾內的 217 張 PNG 圖片動態建立完整輔助字型練習題庫
+    const RADICAL_QUIZ_POOL = CANGJIE_RADICALS.flatMap(rad => {
+      if (rad.isSpecial || !rad.count) return [];
+      return Array.from({ length: rad.count }, (_, idx) => {
+        const num = idx + 1;
+        const codeId = `${rad.key}${num}`;
+        return {
+          id: codeId,
+          img: `${rad.root}/${codeId}.png`,
+          key: rad.key,
+          root: rad.root,
+          group: rad.group,
+          type: num === 1 ? '基本字根' : '輔助字形',
+          example: rad.hint
+        };
+      });
+    });
 
     // 內建 6 篇繁體中文練習範文
     const PRESET_ARTICLES = [
@@ -1042,8 +944,9 @@
     let isTimerRunning = false;
     let isSessionActive = false;
 
-    // 輔助字型練習狀態
+    // 輔助字型圖片練習狀態
     let activeRadicalPool = [];
+    let radicalDeckQueue = [];
     let isWeaknessDrillMode = false;
     let currentRadicalItem = null;
     let radCorrectCount = 0;
@@ -1326,20 +1229,45 @@
       }, 1000);
     }
 
-    // ==================== 模式 A：輔助字型字根練習 ====================
+    // ==================== 模式 A：輔助字型圖片練習 ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function refillRadicalQueue() {
+      radicalDeckQueue = shuffleArray(activeRadicalPool);
+      if (
+        currentRadicalItem &&
+        radicalDeckQueue.length > 1 &&
+        radicalDeckQueue[radicalDeckQueue.length - 1].id === currentRadicalItem.id
+      ) {
+        // 避免新洗牌後最後一個（即 pop 出的第一個）與上一題重複
+        const swapIdx = 0;
+        [radicalDeckQueue[swapIdx], radicalDeckQueue[radicalDeckQueue.length - 1]] =
+          [radicalDeckQueue[radicalDeckQueue.length - 1], radicalDeckQueue[swapIdx]];
+      }
+    }
+
     function startRadicalPractice(className, studentId, useWeaknessOnly = false) {
       radCorrectCount = 0;
       radTotalAttempts = 0;
 
       if (useWeaknessOnly && Object.keys(radMistakeMap).length > 0) {
         activeRadicalPool = Object.values(radMistakeMap).map(entry => entry.item);
-        document.getElementById('radSessionTitle').textContent = `🎯 錯題重溫特訓（共 ${activeRadicalPool.length} 個部件）`;
+        document.getElementById('radSessionTitle').textContent = `🎯 錯題重溫特訓（共 ${activeRadicalPool.length} 張圖片）`;
       } else {
         activeRadicalPool = [...RADICAL_QUIZ_POOL];
-        document.getElementById('radSessionTitle').textContent = '輔助字型字根練習';
+        document.getElementById('radSessionTitle').textContent = '輔助字型圖片練習';
       }
 
       radMistakeMap = {};
+      currentRadicalItem = null;
+      radicalDeckQueue = [];
 
       document.getElementById('radStudentBadge').textContent = `${className} - ${studentId}`;
       const timerEl = document.getElementById('radTimerDisplay');
@@ -1348,7 +1276,8 @@
 
       document.getElementById('radCorrectDisplay').textContent = '0';
       document.getElementById('radAccuracyDisplay').textContent = '100%';
-      document.getElementById('radFeedbackBanner').innerHTML = '<span class="text-slate-400">請按實體鍵盤對應的英文鍵（A - Y），或直接點擊下方虛擬鍵盤</span>';
+      document.getElementById('radFeedbackBanner').innerHTML =
+        '<span class="text-slate-400">請觀察上方輔助字形圖片，按實體鍵盤對應的英文鍵（A - Y），或點擊下方虛擬鍵盤</span>';
 
       document.getElementById('radicalPracticeScreen').classList.remove('hidden');
       renderVirtualKeyboard();
@@ -1357,18 +1286,19 @@
     }
 
     function nextRadicalQuestion() {
-      let nextItem;
-      do {
-        nextItem = activeRadicalPool[Math.floor(Math.random() * activeRadicalPool.length)];
-      } while (currentRadicalItem && nextItem.glyph === currentRadicalItem.glyph && activeRadicalPool.length > 1);
-
-      currentRadicalItem = nextItem;
+      if (radicalDeckQueue.length === 0) {
+        refillRadicalQueue();
+      }
+      currentRadicalItem = radicalDeckQueue.pop();
       renderCurrentRadicalQuestion();
     }
 
     function renderCurrentRadicalQuestion() {
       if (!currentRadicalItem) return;
-      document.getElementById('radTargetGlyph').textContent = currentRadicalItem.glyph;
+      const imgEl = document.getElementById('radTargetImage');
+      imgEl.src = currentRadicalItem.img;
+      imgEl.alt = `輔助字形題目 ${currentRadicalItem.id}`;
+
       document.getElementById('radCategoryTag').textContent = currentRadicalItem.type;
       document.getElementById('radGroupTag').textContent = currentRadicalItem.group;
 
@@ -1399,27 +1329,28 @@
 
       radTotalAttempts++;
       const banner = document.getElementById('radFeedbackBanner');
+      const thumbHtml = `<img src="${currentRadicalItem.img}" alt="${currentRadicalItem.id}" class="inline-block w-7 h-7 object-contain rounded border border-slate-200 bg-white p-0.5 align-middle mx-1" />`;
 
       if (upperKey === currentRadicalItem.key) {
         radCorrectCount++;
         playFeedbackTone(true);
         flashVirtualKey(upperKey, true);
-        banner.innerHTML = `<span class="text-emerald-600">✓ 正確！「${currentRadicalItem.glyph}」屬於【${currentRadicalItem.root} (${currentRadicalItem.key})】</span>`;
+        banner.innerHTML = `<span class="text-emerald-600 flex items-center gap-1 flex-wrap justify-center">✓ 正確！${thumbHtml} 屬於【${currentRadicalItem.root} (${currentRadicalItem.key})】</span>`;
         document.getElementById('radCorrectDisplay').textContent = radCorrectCount;
         updateRadicalAccuracy();
         nextRadicalQuestion();
       } else {
         playFeedbackTone(false);
         flashVirtualKey(upperKey, false);
-        const glyph = currentRadicalItem.glyph;
-        if (!radMistakeMap[glyph]) {
-          radMistakeMap[glyph] = { item: currentRadicalItem, count: 0 };
+        const itemId = currentRadicalItem.id;
+        if (!radMistakeMap[itemId]) {
+          radMistakeMap[itemId] = { item: currentRadicalItem, count: 0 };
         }
-        radMistakeMap[glyph].count++;
+        radMistakeMap[itemId].count++;
 
         const pressedObj = CANGJIE_RADICALS.find(r => r.key === upperKey);
         const pressedName = pressedObj ? `${pressedObj.root}(${upperKey})` : upperKey;
-        banner.innerHTML = `<span class="text-rose-600">✕ 錯誤！你按了 ${pressedName}，「${currentRadicalItem.glyph}」應屬【${currentRadicalItem.root} (${currentRadicalItem.key})】</span>`;
+        banner.innerHTML = `<span class="text-rose-600 flex items-center gap-1 flex-wrap justify-center">✕ 錯誤！你按了 ${pressedName}，${thumbHtml} 應屬【${currentRadicalItem.root} (${currentRadicalItem.key})】</span>`;
         updateRadicalAccuracy();
       }
     }
@@ -1431,6 +1362,9 @@
 
     window.addEventListener('keydown', (e) => {
       if (isSessionActive && currentMode === 'radical') {
+        const refOpen = !document.getElementById('referenceModal').classList.contains('hidden');
+        const teacherOpen = !document.getElementById('teacherModal').classList.contains('hidden');
+        if (refOpen || teacherOpen) return;
         if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
           handleRadicalKeyAnswer(e.key);
         }
@@ -1471,7 +1405,7 @@
           const item = CANGJIE_RADICALS.find(r => r.key === k);
           if (item && item.isSpecial) {
             return `
-              <button type="button" disabled title="${item.desc}"
+              <button type="button" disabled title="${item.hint}"
                 class="flex-1 py-2.5 px-1 rounded-xl border border-slate-200 bg-slate-100/80 text-slate-400 cursor-not-allowed flex flex-col items-center justify-center">
                 <span class="text-base font-bold">${item.root}</span>
                 <span class="text-[11px] font-mono font-bold">${item.key}(特殊鍵)</span>
@@ -1676,7 +1610,7 @@
       let totalChars = 0;
 
       if (currentMode === 'radical') {
-        modeLabel = isWeaknessDrillMode ? '輔助字型錯題重溫' : '輔助字型字根練習';
+        modeLabel = isWeaknessDrillMode ? '輔助字型圖片錯題重溫' : '輔助字型圖片練習';
         accurateChars = radCorrectCount;
         totalChars = radTotalAttempts;
       } else if (currentMode === 'practice') {
@@ -1701,9 +1635,10 @@
       document.getElementById('resStudentInfo').textContent = `${className} - ${studentId}`;
       document.getElementById('resMode').textContent = modeLabel;
       document.getElementById('resTimeUsed').textContent = `${selectedTimeLimit}分鐘 / ${usedFormatted}`;
-      document.getElementById('resAccurateChars').textContent = `${accurateChars} 字`;
-      document.getElementById('resCpm').textContent = `${cpm} 字/分`;
-      document.getElementById('resTotalChars').textContent = `${totalChars} 字`;
+      const unit = currentMode === 'radical' ? '題' : '字';
+      document.getElementById('resAccurateChars').textContent = `${accurateChars} ${unit}`;
+      document.getElementById('resCpm').textContent = `${cpm} ${unit}/分`;
+      document.getElementById('resTotalChars').textContent = `${totalChars} ${unit}`;
       document.getElementById('resAccuracy').textContent = accuracyRate;
 
       renderWeaknessAnalysis();
@@ -1733,12 +1668,12 @@
       if (currentMode === 'radical') {
         const entries = Object.values(radMistakeMap).sort((a, b) => b.count - a.count);
         if (entries.length === 0) {
-          container.innerHTML = '<span class="text-emerald-700 font-bold">🌟 表現滿分！本輪所有輔助字型全部一次答對，沒有任何錯題！</span>';
+          container.innerHTML = '<span class="text-emerald-700 font-bold">🌟 表現滿分！本輪所有輔助字型圖片全部一次答對，沒有任何錯題！</span>';
           retryBtn.classList.add('hidden');
         } else {
           container.innerHTML = entries.map(e => `
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-slate-800 shadow-2xs">
-              <strong class="text-base text-rose-600">${e.item.glyph}</strong>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-slate-800 shadow-2xs">
+              <img src="${e.item.img}" alt="${e.item.id}" class="w-9 h-9 object-contain rounded border border-slate-200 bg-white p-0.5" />
               <span>→ 應屬 <strong>${e.item.root}(${e.item.key})</strong></span>
               <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">錯 ${e.count} 次</span>
             </span>
@@ -1829,7 +1764,7 @@
         box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-emerald-50 border-emerald-200';
         icon.textContent = '✅';
         title.textContent = '同步成功！成績已自動寫入老師的 Google Sheet';
-        desc.textContent = `已傳送：${payload.className} (${payload.studentId}) · 準確 ${payload.accurateChars} 字 · 速度 ${payload.cpm} 字/分`;
+        desc.textContent = `已傳送：${payload.className} (${payload.studentId}) · 準確 ${payload.accurateChars} · 速度 ${payload.cpm}/分`;
         showToast('成績已同步至 Google Sheet！', 'success');
       } catch (err) {
         console.error('Google Sheet Sync Error:', err);
@@ -1954,7 +1889,7 @@
       showToast('已清空本機成績紀錄', 'success');
     }
 
-    // ==================== 彈窗控制與輔助字型對照表渲染 ====================
+    // ==================== 彈出視窗控制與輔助字型對照表渲染 ====================
     function openTeacherModal() {
       const savedUrl = localStorage.getItem('sucheng_google_sheet_url') || '';
       document.getElementById('sheetUrlInput').value = savedUrl;
@@ -2042,6 +1977,18 @@
         const cardsHtml = rowKeys.map(k => {
           const item = CANGJIE_RADICALS.find(r => r.key === k);
           const isSpecial = item.isSpecial;
+          const imagesHtml = isSpecial
+            ? `<div class="text-xs text-slate-400 py-2">無輔助字形圖片</div>`
+            : Array.from({ length: item.count }, (_, idx) => {
+                const codeId = `${item.key}${idx + 1}`;
+                return `
+                  <div class="flex flex-col items-center">
+                    <img src="${item.root}/${codeId}.png" alt="${codeId}" title="${item.root}(${item.key}) - ${codeId}"
+                      class="w-10 h-10 object-contain rounded-lg border border-slate-200 bg-white p-0.5" />
+                  </div>
+                `;
+              }).join('');
+
           return `
             <div class="p-3.5 rounded-xl border ${isSpecial ? 'border-slate-200 bg-slate-100/70 opacity-80' : 'border-slate-200 bg-slate-50/70 hover:bg-white'} transition">
               <div class="flex items-center justify-between mb-2">
@@ -2051,10 +1998,10 @@
                 </div>
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">${item.group}</span>
               </div>
-              <div class="flex flex-wrap gap-1 mb-2">
-                ${item.aux.map(glyph => `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-base font-bold text-slate-800">${glyph}</span>`).join('')}
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                ${imagesHtml}
               </div>
-              <p class="text-xs text-slate-500 leading-relaxed">${item.desc}</p>
+              <p class="text-xs text-slate-500 leading-relaxed">${item.hint}</p>
             </div>
           `;
         }).join('');
