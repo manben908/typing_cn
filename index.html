@@ -1,0 +1,2000 @@
+<!-- ... existing code ... -->
+  <title>速成輸入法與輔助字型練習測驗平台 v2.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            mono: ['"Noto Sans TC"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 打字游標閃爍動畫 */
+    @keyframes blink {
+      0%, 100% { border-color: #4f46e5; }
+      50% { border-color: transparent; }
+    }
+    .char-current {
+      border-bottom: 3px solid #4f46e5;
+      background-color: #eef2ff;
+      animation: blink 1s infinite;
+    }
+    /* 虛擬鍵盤按鍵發光動畫 */
+    .key-flash-correct {
+      background-color: #10b981 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+      transform: scale(0.95);
+    }
+    .key-flash-correct span {
+      color: #ffffff !important;
+    }
+    .key-flash-wrong {
+      background-color: #f43f5e !important;
+      border-color: #e11d48 !important;
+      color: #ffffff !important;
+      transform: scale(0.95);
+    }
+    .key-flash-wrong span {
+      color: #ffffff !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-sm">
+          速
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">速成輸入法練習與測驗網</h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">v2.0</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">輔助字型校準版 · 弱點錯題分析 · Google Sheet 自動收卷</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- 連線狀態徽章 -->
+        <div id="headerSheetStatus" class="hidden lg:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="statusText">尚未連結 Google Sheet</span>
+        </div>
+
+        <!-- 全螢幕專注按鈕 -->
+        <button onclick="toggleFullscreen()" title="切換全螢幕專注模式"
+          class="px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1">
+          <span id="fullscreenIcon">⛶</span>
+          <span class="hidden md:inline">全螢幕</span>
+        </button>
+
+        <button onclick="openReferenceModal()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5">
+          <span>📖</span>
+          <span>輔助字型表</span>
+        </button>
+
+        <button onclick="openTeacherModal()" class="px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition flex items-center gap-1.5">
+          <span>⚙️</span>
+          <span>老師設定 / 成績</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域訊息提示框 (取代 alert) -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 畫面 1：開始前設定與學生資料填寫 ==================== -->
+    <section id="setupScreen" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">第一步：填寫學生資料與選擇測驗項目</h2>
+            <p class="text-sm text-slate-500 mt-1">請先輸入班級與學號，完成練習或測驗後系統將自動記錄時間、準確字數與錯題分析。</p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 self-start">
+            ✓ 傳統第五代／第三代倉頡字根標準
+          </span>
+        </div>
+
+        <!-- 學生基本資料 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+          <div>
+            <label for="inputClass" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              班級 <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="inputClass" placeholder="例如：1A、2B、中三甲"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-base" />
+          </div>
+          <div>
+            <label for="inputStudentId" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              學號 / 班號 <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="inputStudentId" placeholder="例如：01、15、28"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-base" />
+          </div>
+        </div>
+
+        <!-- 練習 / 測驗模式選擇 -->
+        <div class="mb-8">
+          <label class="block text-sm font-semibold text-slate-700 mb-3">選擇練習或測驗模式</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 模式 A：輔助字型字根練習 -->
+            <div onclick="selectMode('radical')" id="modeCard-radical"
+              class="mode-card cursor-pointer rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 p-5 transition relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">🧩</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">基礎訓練</span>
+              </div>
+              <h3 class="font-bold text-slate-800 text-base mb-1">輔助字型與字根練習</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                涵蓋 24 個基本字根與高頻變體偏旁（如 <code class="bg-white px-1 rounded">艹(廿)</code>、<code class="bg-white px-1 rounded">宀(十)</code>、<code class="bg-white px-1 rounded">⺼(月)</code>、<code class="bg-white px-1 rounded">訁(卜)</code> 等），支援四大分類色彩提示。
+              </p>
+            </div>
+
+            <!-- 模式 B：文章打字練習 -->
+            <div onclick="selectMode('practice')" id="modeCard-practice"
+              class="mode-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white p-5 transition relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">⌨️</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">可開提示</span>
+              </div>
+              <h3 class="font-bold text-slate-800 text-base mb-1">文章打字練習</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                提供 6 篇教學精選短文、自訂貼上文章或上傳 <code class="bg-slate-100 px-1 rounded">.txt</code> 文字檔，可開啟首尾碼即時提示。
+              </p>
+            </div>
+
+            <!-- 模式 C：正式打字測驗 -->
+            <div onclick="selectMode('test')" id="modeCard-test"
+              class="mode-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white p-5 transition relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">⏱️</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">正式評核</span>
+              </div>
+              <h3 class="font-bold text-slate-800 text-base mb-1">正式打字測驗</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                隱藏拆碼提示，支援內建試題、貼上試卷或上傳 <code class="bg-slate-100 px-1 rounded">.txt</code> 檔案，限時結束自動結算並同步成績。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文章來源設定（僅在「文章練習」與「正式測驗」顯示） -->
+        <div id="textSourceSection" class="hidden mb-8 p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <span>📄</span>
+              <span>選擇練習 / 測驗文章內容</span>
+            </h4>
+            <!-- 練習模式專屬：顯示拆碼提示開關 -->
+            <label id="hintToggleWrapper" class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 font-medium">
+              <input type="checkbox" id="showCodeHintCheckbox" checked class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500" />
+              <span>顯示常用字速成拆碼提示</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 方式一：選擇內建文章 -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">方式一：選擇內建教學範文</label>
+              <select id="presetArticleSelect" onchange="handlePresetChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="0">範文一：資訊科技與日常學習（初階）</option>
+                <option value="1">範文二：朱自清《背影》節錄（散文）</option>
+                <option value="2">範文三：港澳城市風貌與文化（生活）</option>
+                <option value="3">範文四：培養良好的閱讀習慣（議論文）</option>
+                <option value="4">範文五：校園生活與團隊合作（校園短文）</option>
+                <option value="5">範文六：成語故事《守株待兔》（故事）</option>
+              </select>
+            </div>
+
+            <!-- 方式二：上傳 TXT 文字檔 -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">方式二：上傳純文字檔 (.txt)</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed border-indigo-400 bg-white hover:bg-indigo-50 text-indigo-700 text-sm font-medium transition">
+                  <span>📂 選擇 .txt 檔</span>
+                  <input type="file" id="txtFileInput" accept=".txt,text/plain" onchange="handleFileUpload(event)" class="hidden" />
+                </label>
+                <button id="clearUploadBtn" onclick="clearCustomTextSource()" class="hidden px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">
+                  重設
+                </button>
+              </div>
+              <p id="uploadedFileName" class="text-xs text-slate-500 mt-1 truncate">支援 UTF-8 編碼之 .txt 檔</p>
+            </div>
+
+            <!-- 方式三：直接貼上自訂文字 -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">方式三：直接貼上或輸入文章</label>
+              <button type="button" onclick="togglePasteCustomBox()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium transition flex items-center justify-center gap-1.5">
+                <span>📋</span>
+                <span id="pasteBtnLabel">貼上自訂練習／測驗文字</span>
+              </button>
+              <p class="text-xs text-slate-500 mt-1">適合老師臨時貼上指定段落</p>
+            </div>
+          </div>
+
+          <!-- 直接貼上文字的輸入面板 -->
+          <div id="pasteCustomContainer" class="hidden p-3.5 rounded-xl bg-white border border-indigo-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-indigo-700">請在下方貼上或輸入文章內容：</span>
+              <button type="button" onclick="applyPastedCustomText()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                套用此文章
+              </button>
+            </div>
+            <textarea id="pasteCustomTextarea" rows="3" placeholder="在此貼上繁體中文文章..."
+              class="w-full p-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+          </div>
+
+          <!-- 文章預覽框 -->
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+              <span>目前套用的文章預覽（系統自動整理多餘空行）：</span>
+              <span id="previewCharCount" class="font-semibold text-indigo-600">共 0 字</span>
+            </div>
+            <div id="articlePreviewBox" class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 max-h-28 overflow-y-auto leading-relaxed">
+            </div>
+          </div>
+        </div>
+
+        <!-- 限時設定 -->
+        <div class="mb-8">
+          <label class="block text-sm font-semibold text-slate-700 mb-3">選擇限時規定</label>
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
+            <button type="button" onclick="selectTimeLimit(3)" id="timeBtn-3"
+              class="time-btn py-3 px-4 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold text-center transition">
+              <div class="text-lg">3 分鐘</div>
+              <div class="text-xs font-normal opacity-80">短時衝刺</div>
+            </button>
+            <button type="button" onclick="selectTimeLimit(5)" id="timeBtn-5"
+              class="time-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 font-bold text-center transition">
+              <div class="text-lg">5 分鐘</div>
+              <div class="text-xs font-normal opacity-80">標準練習</div>
+            </button>
+            <button type="button" onclick="selectTimeLimit(10)" id="timeBtn-10"
+              class="time-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 font-bold text-center transition">
+              <div class="text-lg">10 分鐘</div>
+              <div class="text-xs font-normal opacity-80">耐力測驗</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 開始按鈕 -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+          <p class="text-xs text-slate-500">
+            💡 提示：進入練習區後，當你按下第一個按鍵（或進入字根練習）便會立即開始倒數計時。
+          </p>
+          <button onclick="startSession()"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+            <span>開始練習 / 測驗</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2A：輔助字型與字根練習區 ==================== -->
+    <section id="radicalPracticeScreen" class="hidden space-y-5">
+      <!-- 頂部狀態儀表板 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm" id="radStudentBadge">1A - 01</span>
+          <span class="text-sm font-medium text-slate-600" id="radSessionTitle">輔助字型字根訓練</span>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-7">
+          <div class="text-center">
+            <div class="text-xs text-slate-500">剩餘時間</div>
+            <div id="radTimerDisplay" class="text-xl sm:text-2xl font-bold text-rose-600 font-mono">03:00</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xs text-slate-500">準確字數</div>
+            <div id="radCorrectDisplay" class="text-xl sm:text-2xl font-bold text-emerald-600">0</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xs text-slate-500">準確率</div>
+            <div id="radAccuracyDisplay" class="text-xl sm:text-2xl font-bold text-slate-800">100%</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="finishSession(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm">
+            結束並結算成績
+          </button>
+        </div>
+      </div>
+
+      <!-- 核心題目卡片 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 text-center space-y-5">
+        <!-- 頂部控制開關列：分類徽章 + 例字提示 + 四大分類色彩 + 音效開關 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 max-w-3xl mx-auto border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="radCategoryTag" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              輔助字型
+            </span>
+            <span id="radGroupTag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+              哲理類
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-slate-600">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="radShowHintToggle" checked onchange="renderCurrentRadicalQuestion()" class="rounded text-indigo-600" />
+              <span>例字提示</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="radColorGroupToggle" checked onchange="renderVirtualKeyboard()" class="rounded text-indigo-600" />
+              <span>四大分類色彩</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="soundEffectToggle" checked class="rounded text-indigo-600" />
+              <span>按鍵音效</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 題目大字顯示 -->
+        <div class="py-2">
+          <div id="radTargetGlyph" class="text-7xl sm:text-8xl font-bold text-slate-800 select-none leading-tight">
+            艹
+          </div>
+          <p id="radExampleText" class="text-sm sm:text-base text-slate-600 mt-3 font-medium">
+            草字頭（如：花、草、茶）
+          </p>
+        </div>
+
+        <!-- 回饋提示區 -->
+        <div id="radFeedbackBanner" class="h-8 flex items-center justify-center text-sm font-bold">
+          <span class="text-slate-400">請直接按下實體鍵盤對應的英文鍵（A - Y），或點擊下方虛擬鍵盤</span>
+        </div>
+
+        <!-- 四色圖例說明（當開啟四大分類色彩時顯示） -->
+        <div id="groupColorLegend" class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-600">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-200 border border-amber-400"></span>哲理類 (A-G)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-200 border border-sky-400"></span>筆畫類 (H-N)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-200 border border-emerald-400"></span>人體類 (O-R)</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-200 border border-purple-400"></span>字形類 (S-Y)</span>
+        </div>
+
+        <!-- 倉頡 24 字根虛擬鍵盤（依照標準 QWERTY 實體鍵盤三行錯位排列） -->
+        <div class="max-w-3xl mx-auto pt-1 overflow-x-auto">
+          <div class="min-w-[540px] space-y-2" id="virtualCangjieKeyboard">
+            <!-- 由 JS 動態生成標準 QWERTY 三行鍵盤 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2B：文章打字練習 / 正式測驗區 ==================== -->
+    <section id="typingScreen" class="hidden space-y-5">
+      <!-- 頂部狀態儀表板 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm" id="typStudentBadge">1A - 01</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs sm:text-sm" id="typModeBadge">文章打字練習</span>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-7">
+          <div class="text-center">
+            <div class="text-xs text-slate-500">剩餘時間</div>
+            <div id="typTimerDisplay" class="text-xl sm:text-2xl font-bold text-rose-600 font-mono">03:00</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xs text-slate-500">準確字數</div>
+            <div id="typCorrectDisplay" class="text-xl sm:text-2xl font-bold text-emerald-600">0</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xs text-slate-500">速度 (字/分)</div>
+            <div id="typCpmDisplay" class="text-xl sm:text-2xl font-bold text-indigo-600">0</div>
+          </div>
+          <div class="text-center hidden sm:block">
+            <div class="text-xs text-slate-500">準確率</div>
+            <div id="typAccuracyDisplay" class="text-xl sm:text-2xl font-bold text-slate-800">100%</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="finishSession(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-sm">
+            提前交卷
+          </button>
+        </div>
+      </div>
+
+      <!-- 速成拆碼提示列（僅在練習模式且勾選提示時顯示） -->
+      <div id="suchengHintBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl px-5 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">當前字拆碼提示</span>
+          <span id="hintCurrentChar" class="text-2xl font-bold text-slate-800">資</span>
+          <span class="text-slate-400">→</span>
+          <span id="hintCurrentCode" class="text-lg font-bold text-indigo-700 tracking-wider">戈金 (IC)</span>
+        </div>
+        <span class="text-xs text-indigo-600 hidden sm:inline">提示：取首尾碼後按空白鍵選字</span>
+      </div>
+
+      <!-- 範文顯示區 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">題目文章（請依照下方文字逐字輸入）</span>
+          <span id="typProgressText" class="text-xs font-medium text-slate-500">進度：0 / 0 字</span>
+        </div>
+        <div id="targetPassageContainer"
+          class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-xl sm:text-2xl leading-loose tracking-wide select-none max-h-56 overflow-y-auto break-all">
+        </div>
+      </div>
+
+      <!-- 學生輸入區 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-2">
+          <label for="typingInputBox" class="text-sm font-bold text-slate-700">
+            在此處輸入文字（支援速成 / 倉頡輸入法）：
+          </label>
+          <span id="timerStatusNotice" class="text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg">
+            ⏳ 輸入第一個字元後自動開始倒數計時
+          </span>
+        </div>
+        <textarea id="typingInputBox" rows="4"
+          placeholder="請切換至速成輸入法，並在此開始打字..."
+          class="w-full p-4 rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 outline-none text-xl sm:text-2xl leading-relaxed transition resize-none"></textarea>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：成績結算、弱點分析與 Google Sheet 同步 ==================== -->
+    <section id="resultScreen" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl mx-auto">
+        <div class="text-center border-b border-slate-100 pb-6 mb-6">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
+            🎉
+          </div>
+          <h2 class="text-2xl font-bold text-slate-800">練習 / 測驗完成！</h2>
+          <p class="text-sm text-slate-500 mt-1" id="resTimestamp">完成時間：2026-12-09 13:00:00</p>
+        </div>
+
+        <!-- 學生與成績數據網格 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs text-slate-500 mb-1">班級 / 學號</div>
+            <div id="resStudentInfo" class="text-lg font-bold text-slate-800">1A - 01</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs text-slate-500 mb-1">測驗模式</div>
+            <div id="resMode" class="text-base font-bold text-indigo-700">正式打字測驗</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs text-slate-500 mb-1">限時 / 實際用時</div>
+            <div id="resTimeUsed" class="text-lg font-bold text-slate-800">3分 / 02:45</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-xs text-emerald-700 mb-1">準確字數</div>
+            <div id="resAccurateChars" class="text-2xl font-bold text-emerald-700">128 字</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-center">
+            <div class="text-xs text-slate-500 mb-1">平均速度</div>
+            <div id="resCpm" class="text-xl font-bold text-indigo-700">46 字/分</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-center">
+            <div class="text-xs text-slate-500 mb-1">總輸入字數</div>
+            <div id="resTotalChars" class="text-xl font-bold text-slate-800">132 字</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-center">
+            <div class="text-xs text-slate-500 mb-1">準確率</div>
+            <div id="resAccuracy" class="text-xl font-bold text-slate-800">97.0%</div>
+          </div>
+        </div>
+
+        <!-- 本輪常錯字根 / 錯字弱點分析 -->
+        <div id="weaknessAnalysisBox" class="mb-6 p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+              <span>🔍</span>
+              <span>本輪錯題弱點分析</span>
+            </h3>
+            <button id="retryWeaknessBtn" onclick="startWeaknessDrill()" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition">
+              🎯 針對錯題再練一次
+            </button>
+          </div>
+          <div id="weaknessListContainer" class="flex flex-wrap gap-2 text-xs">
+            <!-- 由 JS 動態填入錯題統計 -->
+          </div>
+        </div>
+
+        <!-- Google Sheet 同步狀態面板 -->
+        <div id="syncStatusBox" class="p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 border-slate-200">
+          <div class="flex items-center gap-3">
+            <span id="syncIcon" class="text-2xl">☁️</span>
+            <div>
+              <div id="syncTitle" class="font-bold text-sm text-slate-800">正在同步成績至 Google Sheet...</div>
+              <div id="syncDesc" class="text-xs text-slate-500">請稍候，系統正將你的班級、學號與成績傳送給老師</div>
+            </div>
+          </div>
+          <button id="retrySyncBtn" onclick="retryGoogleSheetSync()" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+            重新同步
+          </button>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="resetToSetup()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            返回主畫面再次練習
+          </button>
+          <button onclick="openTeacherModal()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            查看本機成績紀錄
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 彈窗 1：輔助字型對照表 ==================== -->
+  <div id="referenceModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">📖 倉頡 / 速成 24 字根與輔助字型對照表（依實體鍵盤排列）</h3>
+          <p class="text-xs text-slate-500">已依傳統倉頡標準全面校準（如：艹 歸於 廿 T、宀 歸於 十 J、⺼ 歸於 月 B）</p>
+        </div>
+        <button onclick="closeReferenceModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5" id="referenceGrid">
+        <!-- 由 JS 動態填入依鍵盤三行排列的對照卡片 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：老師設定與 Google Sheet 同步教學 ==================== -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">⚙️ 老師設定：Google Sheet 自動收集成績與本機紀錄</h3>
+          <p class="text-xs text-slate-500">設定完成後，學生交卷便會自動把成績寫入你的 Google 試算表</p>
+        </div>
+        <button onclick="closeTeacherModal()" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- 步驟 1：貼上 Google Apps Script 網址 -->
+        <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+          <label class="block text-sm font-bold text-indigo-950">
+            1. 貼上 Google Apps Script 網頁應用程式網址 (Web App URL)：
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-indigo-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <button onclick="saveSheetUrl()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+              儲存設定
+            </button>
+            <button onclick="testSheetConnection()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+              測試連線
+            </button>
+          </div>
+
+          <!-- 產生學生專用連結 -->
+          <div id="shareLinkBox" class="hidden pt-2 border-t border-indigo-200/70">
+            <div class="text-xs font-semibold text-indigo-900 mb-1.5">
+              ✨ 學生專用連結（將此連結發給學生，學生無需手動設定即可自動同步至你的試算表）：
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="studentShareUrlInput" readonly
+                class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs text-slate-600 select-all" />
+              <button onclick="copyStudentShareUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                複製連結
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟 2：Google Sheet 設定教學與程式碼 -->
+        <div class="border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-800 text-sm">2. 如何建立免費的 Google Sheet 自動收卷系統？（只需 2 分鐘）</h4>
+            <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">
+              📋 複製 Apps Script 程式碼
+            </button>
+          </div>
+          <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>開啟一個新的 <strong>Google 試算表 (Google Sheets)</strong>，在第一列依序填入欄位標題：<code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">時間 | 班級 | 學號 | 模式 | 限時(分) | 實際用時 | 準確字數 | 總字數 | 準確率 | 速度(字/分)</code>。</li>
+            <li>點擊上方選單的 <strong>「擴充功能」 → 「Apps Script」</strong>。</li>
+            <li>刪除編輯器內原本的程式碼，貼上下方程式碼並按儲存（磁碟片圖示）。</li>
+            <li>點擊右上角 <strong>「部署」 → 「新增部署作業」</strong>，類型選擇 <strong>「網頁應用程式」</strong>。</li>
+            <li>將「誰可以存取」設為 <strong>「所有人 (Anyone)」</strong>，點擊部署並授權後，複製產生的 <strong>網頁應用程式網址</strong> 貼到上方欄位即可！</li>
+          </ol>
+          <pre id="appsScriptCodeBlock" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed font-mono">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp,
+    data.className,
+    data.studentId,
+    data.mode,
+    data.timeLimit,
+    data.timeUsed,
+    data.accurateChars,
+    data.totalChars,
+    data.accuracy,
+    data.cpm
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ "result": "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+
+        <!-- 步驟 3：本機成績紀錄表（備份用） -->
+        <div class="border border-slate-200 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm">3. 本機瀏覽器成績紀錄（備份與匯出）</h4>
+            <div class="flex gap-2">
+              <button onclick="exportLocalRecordsCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                📥 匯出 CSV 成績單
+              </button>
+              <button onclick="clearLocalRecords()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">
+                清空本機紀錄
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-52 border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-2.5">時間</th>
+                  <th class="p-2.5">班級</th>
+                  <th class="p-2.5">學號</th>
+                  <th class="p-2.5">模式</th>
+                  <th class="p-2.5">用時</th>
+                  <th class="p-2.5">準確字數</th>
+                  <th class="p-2.5">準確率</th>
+                  <th class="p-2.5">速度</th>
+                  <th class="p-2.5">同步狀態</th>
+                </tr>
+              </thead>
+              <tbody id="localRecordsTableBody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="9" class="p-4 text-center text-slate-400">暫無練習或測驗紀錄</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript 核心邏輯 ==================== -->
+  <script>
+    // 標準 QWERTY 實體鍵盤三行按鍵順序
+    const QWERTY_ROWS = [
+      ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+      ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+      ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+    ];
+
+    // 1. 全面校準版倉頡字根與輔助字型資料庫（100% 傳統第五代／第三代倉頡標準）
+    const CANGJIE_RADICALS = [
+      // 上排鍵 Q W E R T Y U I O P
+      { key: 'Q', root: '手', group: '人體類', aux: ['手', '扌', '才', '毛', '龵'], desc: '提手旁(扌)、才字形、看字頭(龵)' },
+      { key: 'W', root: '田', group: '字形類', aux: ['田', '囗', '罒', '四', '母', '毋', '黑', '西'], desc: '大口框(囗)、網字頭(罒)、母字形' },
+      { key: 'E', root: '水', group: '哲理類', aux: ['水', '氵', '氺', '又', '叉', '双'], desc: '三點水(氵)、下水底(氺)、又字形' },
+      { key: 'R', root: '口', group: '人體類', aux: ['口', '吅'], desc: '口字旁、雙口組合(吅)' },
+      { key: 'T', root: '廿', group: '字形類', aux: ['廿', '艹', '廾', '卌', '共', '昔', '曲', '業'], desc: '草字頭(艹)、弄字底(廾)、共字頭' },
+      { key: 'Y', root: '卜', group: '字形類', aux: ['卜', '⺊', '亠', '訁', '言', '文', '方', '斗', '广', '疒', '立', '衣', '衤', '示', '礻', '辶', '廴'], desc: '點橫頭(亠)、言字旁(訁)、廣字頭(广)、走之底(辶)' },
+      { key: 'U', root: '山', group: '字形類', aux: ['山', '凵', '屮', '屯', '出', '爿', '丬'], desc: '山字旁、凶字框(凵)、草芽(屮)、爿字旁' },
+      { key: 'I', root: '戈', group: '筆畫類', aux: ['戈', '弋', '廣', '戊', '戌', '成', '咸', '戒', '我', '戉'], desc: '戈字旁、弋字形、廣/成字框' },
+      { key: 'O', root: '人', group: '人體類', aux: ['人', '亻', '入', '八', '乂', '癶', '𠆢', '丘', '兵'], desc: '單人旁(亻)、入字形、登字頭(癶)、人字頭(𠆢)' },
+      { key: 'P', root: '心', group: '人體類', aux: ['心', '忄', '㣺', '七', '弋', '匕', '比', '北', '世', '乜', '切'], desc: '豎心旁(忄)、心字底(㣺)、匕首(匕)、世字形' },
+
+      // 中排鍵 A S D F G H J K L
+      { key: 'A', root: '日', group: '哲理類', aux: ['日', '曰', '巴', '電'], desc: '日字旁、扁日(曰)、巴字形' },
+      { key: 'S', root: '尸', group: '字形類', aux: ['尸', '戶', '户', '尺', '已', '己', '巳', '匚', '巨', '臣', '耳', '卩', '阝'], desc: '屍字頭(尸)、戶字頭(戶)、三框(匚)、耳字旁、單/雙耳旁(卩/阝)' },
+      { key: 'D', root: '木', group: '哲理類', aux: ['木', '朩', '寸', '才', '未', '末', '本', '束', '柬', '東', '皮'], desc: '木字旁、寸字形、未/末/本/東字形' },
+      { key: 'F', root: '火', group: '哲理類', aux: ['火', '灬', '小', '⺌', '光', '半', '當', '尚', '堂'], desc: '四點底(灬)、小字頭(⺌)、當/尚字頭' },
+      { key: 'G', root: '土', group: '哲理類', aux: ['土', '士', '王', '玉', '壬', '圭', '里', '至', '走', '赤'], desc: '土字旁、士字形、王字旁、走字底' },
+      { key: 'H', root: '竹', group: '筆畫類', aux: ['竹', '⺮', '丿', '彳', '行', '千', '斤', '反', '乏', '身', '血', '自', '白', '瓜', '禾', '毛', '看', '盾'], desc: '竹字頭(⺮)、單撇(丿)、雙人旁(彳)、白/自/禾字形' },
+      { key: 'J', root: '十', group: '筆畫類', aux: ['十', '宀', '穴', '冖', '博', '直', '真', '南'], desc: '十字形、寶蓋頭(宀)、穴字頭(穴)' },
+      { key: 'K', root: '大', group: '筆畫類', aux: ['大', '犬', '犭', '丈', '太', '夫', '尤', '無', '病', '爻', '爽', '夾', '力', '九', '丸', '厷', '左', '右', '有', '友', '灰', '布'], desc: '大字頭、反犬旁(犭)、力字形、九/丸字形、病字頭' },
+      { key: 'L', root: '中', group: '筆畫類', aux: ['中', '丨', '肀', '聿', '書', '畫', '事', '吏', '史', '串', '虫', '風', '衤', '非', '肅'], desc: '單豎(丨)、聿字形、虫字旁、非字形' },
+
+      // 下排鍵 Z X C V B N M
+      { key: 'Z', root: '重', group: '特殊鍵', aux: ['重', '難'], desc: '倉頡/速成特殊重碼/難字鍵（不作為一般字根）', isSpecial: true },
+      { key: 'X', root: '難', group: '字形類', aux: ['難', '臼', '身', '鹿', '龜', '齊'], desc: '特殊取碼鍵，用於臼、身、鹿、龜、齊等複雜部件', isSpecial: true },
+      { key: 'C', root: '金', group: '哲理類', aux: ['金', '釒', '八', '丷', '兼', '曾', '益', '兌', '公', '分', '父', '釜', '半'], desc: '金字旁(釒)、八字底、倒八點(丷)' },
+      { key: 'V', root: '女', group: '字形類', aux: ['女', 'ㄑ', '巛', '巡', '災', '甾', '巢', '絲', '糹', '糸', '幺', '幻', '鄉', '良', '衣'], desc: '女字旁、撇點折(ㄑ)、三拐(巛)、絞絲旁(糹)' },
+      { key: 'B', root: '月', group: '哲理類', aux: ['月', '⺼', '丹', '爫', '禸', '冂', '冖', '⺆', '且', '用', '骨', '角'], desc: '提肉旁(⺼)、爪字頭(爫)、同字框(冂)、禿寶蓋(冖)、冉字框(⺆)' },
+      { key: 'N', root: '弓', group: '筆畫類', aux: ['弓', '乙', '乛', '𠃌', '了', '子', '孑', '孓', '乃', '及', '盈', '久', '夕', '舛', '桀', '多', '名', '外', '処', '夂', '夊', '癶'], desc: '橫折鉤(乛)、子字旁、夕字形、折文旁(夂)' },
+      { key: 'M', root: '一', group: '筆畫類', aux: ['一', '厂', '石', '百', '面', '西', '歹', '死', '列', '頁', '夏', '憂', '雨', '雪', '雷', '雲', '兩', '丙', '丁', '可', '哥', '于', '平', '下', '不', '否', '正', '止', '步', '武', '政'], desc: '單橫(一)、廠字頭(厂)、石字旁、雨字頭、止字底' },
+    ];
+
+    // 校準後的輔助字型練習題庫（精選最典型、最常考且清晰顯示的輔助字型，附帶詳細例字說明）
+    const RADICAL_QUIZ_POOL = [
+      // Q 手
+      { glyph: '手', key: 'Q', root: '手', group: '人體類', type: '基本字根', example: '手（如：拿、拳、掌）' },
+      { glyph: '扌', key: 'Q', root: '手', group: '人體類', type: '輔助字型', example: '提手旁（如：打、找、把）' },
+      { glyph: '龵', key: 'Q', root: '手', group: '人體類', type: '輔助字型', example: '看字頭（如：看、拜）' },
+      // W 田
+      { glyph: '田', key: 'W', root: '田', group: '字形類', type: '基本字根', example: '田（如：男、思、留）' },
+      { glyph: '囗', key: 'W', root: '田', group: '字形類', type: '輔助字型', example: '大口框（如：國、園、圖）' },
+      { glyph: '罒', key: 'W', root: '田', group: '字形類', type: '輔助字型', example: '網字頭（如：買、羅、罪）' },
+      { glyph: '母', key: 'W', root: '田', group: '字形類', type: '輔助字型', example: '母字形（如：母、每、毒）' },
+      // E 水
+      { glyph: '水', key: 'E', root: '水', group: '哲理類', type: '基本字根', example: '水（如：永、冰、泉）' },
+      { glyph: '氵', key: 'E', root: '水', group: '哲理類', type: '輔助字型', example: '三點水（如：河、海、清）' },
+      { glyph: '氺', key: 'E', root: '水', group: '哲理類', type: '輔助字型', example: '下水底（如：求、泰、錄）' },
+      { glyph: '又', key: 'E', root: '水', group: '哲理類', type: '輔助字型', example: '又字形（如：友、反、取）' },
+      // R 口
+      { glyph: '口', key: 'R', root: '口', group: '人體類', type: '基本字根', example: '口（如：吃、喝、唱）' },
+      // T 廿（確保 艹 在 T）
+      { glyph: '廿', key: 'T', root: '廿', group: '字形類', type: '基本字根', example: '廿（如：世、甘、某）' },
+      { glyph: '艹', key: 'T', root: '廿', group: '字形類', type: '輔助字型', example: '草字頭（如：花、草、茶）' },
+      { glyph: '廾', key: 'T', root: '廿', group: '字形類', type: '輔助字型', example: '弄字底（如：開、弄、弊）' },
+      { glyph: '共', key: 'T', root: '廿', group: '字形類', type: '輔助字型', example: '共字頭（如：共、黃、恭）' },
+      // Y 卜
+      { glyph: '卜', key: 'Y', root: '卜', group: '字形類', type: '基本字根', example: '卜（如：外、處、佔）' },
+      { glyph: '亠', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '點橫頭（如：京、高、交）' },
+      { glyph: '訁', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '言字旁（如：說、話、請）' },
+      { glyph: '广', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '廣字頭（如：店、府、度）' },
+      { glyph: '疒', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '病字旁（如：病、痛、瘦）' },
+      { glyph: '辶', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '走之底（如：道、遠、近）' },
+      { glyph: '礻', key: 'Y', root: '卜', group: '字形類', type: '輔助字型', example: '示字旁（如：神、社、福）' },
+      // U 山
+      { glyph: '山', key: 'U', root: '山', group: '字形類', type: '基本字根', example: '山（如：島、岸、峰）' },
+      { glyph: '凵', key: 'U', root: '山', group: '字形類', type: '輔助字型', example: '凶字框（如：凶、出、畫）' },
+      { glyph: '屮', key: 'U', root: '山', group: '字形類', type: '輔助字型', example: '草芽形（如：逆、塑）' },
+      // I 戈
+      { glyph: '戈', key: 'I', root: '戈', group: '筆畫類', type: '基本字根', example: '戈（如：戰、戲、成）' },
+      { glyph: '弋', key: 'I', root: '戈', group: '筆畫類', type: '輔助字型', example: '弋字形（如：式、代、武）' },
+      // O 人
+      { glyph: '人', key: 'O', root: '人', group: '人體類', type: '基本字根', example: '人（如：從、眾、今）' },
+      { glyph: '亻', key: 'O', root: '人', group: '人體類', type: '輔助字型', example: '單人旁（如：你、他、們）' },
+      { glyph: '入', key: 'O', root: '人', group: '人體類', type: '輔助字型', example: '入字形（如：內、全、兩）' },
+      { glyph: '癶', key: 'O', root: '人', group: '人體類', type: '輔助字型', example: '登字頭（如：發、登）' },
+      // P 心
+      { glyph: '心', key: 'P', root: '心', group: '人體類', type: '基本字根', example: '心（如：思、想、念）' },
+      { glyph: '忄', key: 'P', root: '心', group: '人體類', type: '輔助字型', example: '豎心旁（如：快、慢、情）' },
+      { glyph: '㣺', key: 'P', root: '心', group: '人體類', type: '輔助字型', example: '心字底（如：恭、慕、添）' },
+      { glyph: '匕', key: 'P', root: '心', group: '人體類', type: '輔助字型', example: '匕首形（如：化、花、北）' },
+      // A 日
+      { glyph: '日', key: 'A', root: '日', group: '哲理類', type: '基本字根', example: '日（如：明、時、早）' },
+      { glyph: '曰', key: 'A', root: '日', group: '哲理類', type: '輔助字型', example: '扁日形（如：書、冒、最）' },
+      { glyph: '巴', key: 'A', root: '日', group: '哲理類', type: '輔助字型', example: '巴字形（如：把、爸、色）' },
+      // S 尸
+      { glyph: '尸', key: 'S', root: '尸', group: '字形類', type: '基本字根', example: '尸（如：屋、層、居）' },
+      { glyph: '戶', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '戶字頭（如：房、扇、所）' },
+      { glyph: '匚', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '三框形（如：區、醫、匹）' },
+      { glyph: '耳', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '耳字旁（如：聞、聯、取）' },
+      { glyph: '卩', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '單耳旁（如：印、即、卻）' },
+      { glyph: '阝', key: 'S', root: '尸', group: '字形類', type: '輔助字型', example: '雙耳旁（如：院、陽、都）' },
+      // D 木
+      { glyph: '木', key: 'D', root: '木', group: '哲理類', type: '基本字根', example: '木（如：林、森、校）' },
+      { glyph: '寸', key: 'D', root: '木', group: '哲理類', type: '輔助字型', example: '寸字形（如：時、對、村）' },
+      { glyph: '東', key: 'D', root: '木', group: '哲理類', type: '輔助字型', example: '東字形（如：東、陳、棟）' },
+      // F 火
+      { glyph: '火', key: 'F', root: '火', group: '哲理類', type: '基本字根', example: '火（如：炎、燈、燒）' },
+      { glyph: '灬', key: 'F', root: '火', group: '哲理類', type: '輔助字型', example: '四點底（如：熱、照、點）' },
+      { glyph: '⺌', key: 'F', root: '火', group: '哲理類', type: '輔助字型', example: '小字頭（如：常、當、光）' },
+      // G 土
+      { glyph: '土', key: 'G', root: '土', group: '哲理類', type: '基本字根', example: '土（如：地、場、城）' },
+      { glyph: '士', key: 'G', root: '土', group: '哲理類', type: '輔助字型', example: '士字形（如：吉、志、聲）' },
+      { glyph: '王', key: 'G', root: '土', group: '哲理類', type: '輔助字型', example: '王字旁（如：理、球、現）' },
+      // H 竹
+      { glyph: '竹', key: 'H', root: '竹', group: '筆畫類', type: '基本字根', example: '竹（如：竹、竿、籃）' },
+      { glyph: '⺮', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '竹字頭（如：笑、筆、第）' },
+      { glyph: '彳', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '雙人旁（如：行、很、得）' },
+      { glyph: '白', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '白字形（如：百、的、皇）' },
+      { glyph: '禾', key: 'H', root: '竹', group: '筆畫類', type: '輔助字型', example: '禾木旁（如：和、秋、種）' },
+      // J 十（嚴格區分：十 J 為十字與寶蓋頭 宀/穴）
+      { glyph: '十', key: 'J', root: '十', group: '筆畫類', type: '基本字根', example: '十（如：千、古、早）' },
+      { glyph: '宀', key: 'J', root: '十', group: '筆畫類', type: '輔助字型', example: '寶蓋頭（如：家、安、字）' },
+      { glyph: '穴', key: 'J', root: '十', group: '筆畫類', type: '輔助字型', example: '穴字頭（如：空、穿、究）' },
+      // K 大
+      { glyph: '大', key: 'K', root: '大', group: '筆畫類', type: '基本字根', example: '大（如：太、天、美）' },
+      { glyph: '犭', key: 'K', root: '大', group: '筆畫類', type: '輔助字型', example: '反犬旁（如：狗、貓、獨）' },
+      { glyph: '力', key: 'K', root: '大', group: '筆畫類', type: '輔助字型', example: '力字形（如：動、助、加）' },
+      { glyph: '九', key: 'K', root: '大', group: '筆畫類', type: '輔助字型', example: '九字形（如：九、丸、軌）' },
+      // L 中
+      { glyph: '中', key: 'L', root: '中', group: '筆畫類', type: '基本字根', example: '中（如：忠、串、貴）' },
+      { glyph: '丨', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '單豎筆（如：舊、引、師）' },
+      { glyph: '虫', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '虫字旁（如：蛇、蜂、雖）' },
+      { glyph: '衤', key: 'L', root: '中', group: '筆畫類', type: '輔助字型', example: '衣字旁（如：衫、補、被）' },
+      // C 金
+      { glyph: '金', key: 'C', root: '金', group: '哲理類', type: '基本字根', example: '金（如：全、釜、鑑）' },
+      { glyph: '釒', key: 'C', root: '金', group: '哲理類', type: '輔助字型', example: '金字旁（如：銀、鐵、鐘）' },
+      { glyph: '八', key: 'C', root: '金', group: '哲理類', type: '輔助字型', example: '八字底（如：共、公、分）' },
+      { glyph: '丷', key: 'C', root: '金', group: '哲理類', type: '輔助字型', example: '倒八點（如：前、曾、單）' },
+      // V 女
+      { glyph: '女', key: 'V', root: '女', group: '字形類', type: '基本字根', example: '女（如：好、媽、姐）' },
+      { glyph: 'ㄑ', key: 'V', root: '女', group: '字形類', type: '輔助字型', example: '撇點折（如：巡、災、巢）' },
+      { glyph: '糹', key: 'V', root: '女', group: '字形類', type: '輔助字型', example: '絞絲旁（如：紅、綠、線）' },
+      // B 月
+      { glyph: '月', key: 'B', root: '月', group: '哲理類', type: '基本字根', example: '月（如：明、朋、期）' },
+      { glyph: '⺼', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '提肉旁（如：肝、肚、肥）' },
+      { glyph: '爫', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '爪字頭（如：采、受、愛）' },
+      { glyph: '冂', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '同字框（如：同、周、內）' },
+      { glyph: '冖', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '禿寶蓋（如：軍、冠、寫）' },
+      { glyph: '⺆', key: 'B', root: '月', group: '哲理類', type: '輔助字型', example: '冉字框（如：骨、冉、再）' },
+      // N 弓
+      { glyph: '弓', key: 'N', root: '弓', group: '筆畫類', type: '基本字根', example: '弓（如：張、引、強）' },
+      { glyph: '子', key: 'N', root: '弓', group: '筆畫類', type: '輔助字型', example: '子字旁（如：孩、孫、字）' },
+      { glyph: '夕', key: 'N', root: '弓', group: '筆畫類', type: '輔助字型', example: '夕字形（如：多、名、外）' },
+      { glyph: '夂', key: 'N', root: '弓', group: '筆畫類', type: '輔助字型', example: '折文旁（如：冬、處、夏）' },
+      // M 一
+      { glyph: '一', key: 'M', root: '一', group: '筆畫類', type: '基本字根', example: '一（如：三、王、天）' },
+      { glyph: '厂', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '廠字頭（如：原、厚、歷）' },
+      { glyph: '石', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '石字旁（如：破、硬、研）' },
+      { glyph: '雨', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '雨字頭（如：雪、雷、雲）' },
+      { glyph: '止', key: 'M', root: '一', group: '筆畫類', type: '輔助字型', example: '止字底（如：正、步、武）' },
+    ];
+
+    // 擴充至 6 篇精選教學範文
+    const PRESET_ARTICLES = [
+      {
+        title: '範文一：資訊科技與日常學習',
+        content: '在現代社會中，電腦與網路已經成為我們學習和生活中不可或缺的工具。熟練掌握中文輸入法，不僅能夠提高文書處理的效率，更有助於我們在網路時代快速搜尋資料與表達想法。練習速成輸入法時，只要熟悉二十四個基本字根與輔助字型，把握取碼的首尾原則，持之以恆地練習，打字速度自然會穩步提升。'
+      },
+      {
+        title: '範文二：朱自清《背影》節錄',
+        content: '我說道，爸爸，你走吧。他望車外看了看，說，我買幾個橘子去。你就在此地，不要走動。我看那邊月台的柵欄外有幾個賣東西的等著顧客。走到那邊月台，須穿過鐵道，須跳下去又爬上去。父親是一個胖子，走過去自然要費事些。我本來要去的，他不肯，只好讓他去。我看見他戴著黑布小帽，穿著黑布大馬褂，深青布棉袍，蹣跚地走到鐵道邊，慢慢探身下去，尚不大難。'
+      },
+      {
+        title: '範文三：港澳城市風貌與文化',
+        content: '香港與澳門是珠江口兩岸兩顆璀璨的明珠。這裡融合了中華傳統文化與西方建築特色，既有歷史悠久的古蹟廟宇，也有現代化的摩天大樓。走在繁華的街道上，處處可見地道美食與充滿人情味的社區小店。作為新一代的學生，我們應該多認識家鄉的歷史與文化，珍惜得來不易的繁榮與和諧。'
+      },
+      {
+        title: '範文四：培養良好的閱讀習慣',
+        content: '閱讀是開啟智慧大門的鑰匙。透過閱讀不同類型的書籍，我們可以跨越時空的限制，與古今中外的智者對話，擴闊自己的視野與胸襟。每天抽出三十分鐘靜心閱讀，遠離電子螢幕的干擾，不僅能豐富詞彙與寫作能力，更能培養獨立思考與專注力，使我們終身受益。'
+      },
+      {
+        title: '範文五：校園生活與團隊合作',
+        content: '學校不僅是傳授知識的殿堂，更是培養品德與團隊精神的重要場所。在日常的課堂討論、體育競賽以及社團活動中，同學們互相扶持、彼此鼓勵，學會傾聽不同的意見並共同解決困難。每一次成功的合作，都是成長過程中寶貴的經驗，讓我們變得更加自信與成熟。'
+      },
+      {
+        title: '範文六：成語故事《守株待兔》',
+        content: '古時候宋國有一個農夫，每天都在田裡辛勤耕作。有一天，一隻野兔突然從草叢中竄出來，一頭撞在田邊的樹樁上死了。農夫不費吹灰之力就撿到一隻肥美的野兔，心裡非常高興。從此以後，他便放下農具，每天守在樹樁旁邊等待野兔再次撞死，結果田地荒廢了，卻再也沒有撿到過兔子。這個故事告訴我們，做事不能心存僥倖，必須腳踏實地努力。'
+      }
+    ];
+
+    // 常見字速成拆碼字典（供練習模式提示使用）
+    const COMMON_SUCHENG_CODES = {
+      '在': '大土 (KG)', '現': '一山 (MU)', '代': '人心 (OP)', '社': '戈土 (IG)', '會': '人日 (OA)',
+      '中': '中 (L)', '電': '一山 (MU)', '腦': '月田 (BW)', '與': '竹金 (HC)', '網': '女女 (VV)',
+      '路': '口口 (RR)', '已': '尸山 (SU)', '經': '女一 (VM)', '成': '戈尸 (IS)', '為': '戈火 (IF)',
+      '我': '竹戈 (HI)', '們': '人日 (OA)', '學': '竹木 (HD)', '習': '尸日 (SA)', '和': '竹口 (HR)',
+      '生': '竹一 (HM)', '活': '水口 (ER)', '不': '一火 (MF)', '可': '一口 (MR)', '或': '戈一 (IM)',
+      '缺': '人手 (OQ)', '的': '竹戈 (HI)', '工': '一 (M)', '具': '月金 (BC)', '熟': '卜火 (YF)',
+      '練': '女火 (VF)', '掌': '火手 (FQ)', '握': '手土 (QG)', '文': '卜大 (YK)', '輸': '十弓 (JN)',
+      '入': '人竹 (OH)', '法': '水戈 (EI)', '僅': '人一 (OM)', '能': '戈心 (IP)', '夠': '弓口 (NR)',
+      '提': '手人 (QO)', '高': '卜口 (YR)', '書': '中日 (LA)', '處': '卜弓 (YN)', '理': '一土 (MG)',
+      '效': '卜大 (YK)', '率': '卜十 (YJ)', '更': '一大 (MK)', '有': '大月 (KB)', '助': '月尸 (BS)',
+      '於': '卜木 (YD)', '時': '日戈 (AI)', '快': '心大 (PK)', '速': '卜中 (YL)', '搜': '手水 (QE)',
+      '尋': '尸戈 (SI)', '資': '戈金 (IC)', '料': '卜十 (YJ)', '表': '手女 (QV)', '達': '卜手 (YQ)',
+      '想': '木心 (DP)', '只': '口金 (RC)', '要': '一女 (MV)', '悉': '竹心 (HP)', '二': '一一 (MM)',
+      '十': '十 (J)', '四': '田金 (WC)', '個': '人口 (OR)', '基': '廿土 (TG)', '本': '木一 (DM)',
+      '字': '十木 (JD)', '根': '木女 (DV)', '輔': '十十 (JJ)', '型': '一土 (MG)', '把': '手山 (QU)',
+      '取': '尸水 (SE)', '碼': '一火 (MF)', '首': '廿山 (TU)', '尾': '尸山 (SU)', '原': '一火 (MF)',
+      '則': '月弓 (BN)', '持': '手戈 (QI)', '之': '戈人 (IO)', '以': '女人 (VO)', '恆': '心一 (PM)',
+      '地': '土木 (GD)', '打': '手弓 (QN)', '度': '戈水 (IE)', '自': '竹山 (HU)', '然': '月火 (BF)',
+      '穩': '竹心 (HP)', '步': '卜竹 (YH)', '升': '竹廿 (HT)', '說': '卜口 (YR)', '道': '卜山 (YU)',
+      '爸': '金山 (CU)', '你': '人火 (OF)', '走': '土人 (GO)', '吧': '口山 (RU)', '他': '人木 (OD)',
+      '望': '卜土 (YG)', '車': '十田 (JW)', '外': '弓卜 (NY)', '看': '竹山 (HU)', '了': '弓弓 (NN)',
+      '買': '田金 (WC)', '幾': '女戈 (VI)', '橘': '木口 (DR)', '子': '弓木 (ND)', '去': '土戈 (GI)',
+      '就': '卜山 (YU)', '此': '卜心 (YP)', '動': '竹尸 (HS)', '邊': '卜尸 (YS)', '月': '月 (B)',
+      '台': '戈口 (IR)', '柵': '木月 (DB)', '欄': '木田 (DW)', '賣': '土金 (GC)', '東': '木田 (DW)',
+      '西': '一田 (MW)', '等': '竹戈 (HI)', '著': '廿日 (TA)', '顧': '一金 (MC)', '客': '十口 (JR)',
+      '到': '一弓 (MN)', '須': '竹金 (HC)', '穿': '十竹 (JH)', '過': '卜口 (YR)', '鐵': '金戈 (CI)',
+      '跳': '口人 (RO)', '下': '一卜 (MY)', '又': '弓大 (NK)', '爬': '竹山 (HU)', '上': '卜一 (YM)',
+      '父': '金大 (CK)', '親': '卜山 (YU)', '是': '日人 (AO)', '一': '一 (M)', '胖': '月手 (BQ)',
+      '費': '中金 (LC)', '事': '十弓 (JN)', '些': '卜一 (YM)', '來': '木人 (DO)', '肯': '卜月 (YB)',
+      '好': '女木 (VD)', '讓': '卜女 (YV)', '見': '月山 (BU)', '戴': '十金 (JC)', '黑': '田火 (WF)',
+      '布': '大月 (KB)', '小': '弓金 (NC)', '帽': '中月 (LB)', '大': '大 (K)', '馬': '尸火 (SF)',
+      '褂': '中卜 (LY)', '深': '水木 (ED)', '青': '手月 (QB)', '棉': '木月 (DB)', '袍': '中山 (LU)',
+      '慢': '心水 (PE)', '探': '手木 (QD)', '身': '竹竹 (HH)', '尚': '火口 (FR)', '難': '廿土 (TG)',
+      '香': '竹日 (HA)', '港': '水山 (EU)', '澳': '水大 (EK)', '門': '日弓 (AN)', '珠': '一木 (MD)',
+      '江': '水一 (EM)', '口': '口 (R)', '兩': '一月 (MB)', '岸': '山十 (UJ)', '顆': '田金 (WC)',
+      '璀': '一土 (MG)', '璨': '一火 (MF)', '明': '日月 (AB)', '這': '卜口 (YR)', '裡': '中土 (LG)',
+      '融': '一戈 (MI)', '合': '人口 (OR)', '華': '廿十 (TJ)', '傳': '人戈 (OI)', '統': '女山 (VU)',
+      '化': '人心 (OP)', '方': '卜尸 (YS)', '建': '弓手 (NQ)', '築': '竹木 (HD)', '特': '竹戈 (HI)',
+      '色': '弓山 (NU)', '既': '竹山 (HU)', '歷': '一十 (MJ)', '史': '中大 (LK)', '悠': '人心 (OP)',
+      '久': '弓人 (NO)', '古': '十口 (JR)', '蹟': '口金 (RC)', '廟': '戈月 (IB)', '宇': '十木 (JD)',
+      '也': '心木 (PD)', '摩': '戈手 (IQ)', '天': '一大 (MK)', '樓': '木女 (DV)', '繁': '人火 (OF)',
+      '街': '竹土 (HG)', '處': '卜弓 (YN)', '美': '廿大 (TK)', '食': '人女 (OV)', '充': '卜山 (YU)',
+      '滿': '水月 (EB)', '人': '人 (O)', '情': '心月 (PB)', '味': '口木 (RD)', '區': '尸口 (SR)',
+      '店': '戈口 (IR)', '作': '人尸 (OS)', '新': '卜中 (YL)', '應': '戈心 (IP)', '該': '卜人 (YO)',
+      '多': '弓弓 (NN)', '認': '卜心 (YP)', '識': '卜日 (YA)', '家': '十人 (JO)', '鄉': '女中 (VL)',
+      '珍': '一竹 (MH)', '惜': '心日 (PA)', '得': '竹戈 (HI)', '榮': '火木 (FD)', '諧': '卜日 (YA)',
+      '閱': '日山 (AU)', '讀': '卜金 (YC)', '開': '日廿 (AT)', '啟': '竹口 (HR)', '智': '日日 (AA)',
+      '慧': '手心 (QP)', '鑰': '金月 (CB)', '匙': '日人 (AO)', '透': '卜尸 (YS)', '同': '月口 (BR)',
+      '類': '火金 (FC)', '籍': '竹日 (HA)', '跨': '口尸 (RS)', '越': '土女 (GV)', '空': '十一 (JM)',
+      '限': '弓女 (NV)', '制': '竹弓 (HN)', '今': '人弓 (ON)', '者': '十大 (JK)',
+      '對': '廿戈 (TI)', '話': '卜口 (YR)', '擴': '手金 (QC)', '闊': '日口 (AR)', '己': '尸山 (SU)',
+      '視': '月山 (BU)', '野': '田弓 (WN)', '胸': '月大 (BK)', '襟': '中火 (LF)', '每': '人卜 (OY)',
+      '抽': '手田 (QW)', '出': '山山 (UU)', '三': '一一 (MM)', '分': '金竹 (CH)', '鐘': '金土 (CG)',
+      '靜': '手木 (QD)', '心': '心 (P)', '遠': '卜女 (YV)', '離': '卜土 (YG)', '子': '弓木 (ND)',
+      '幕': '廿月 (TB)', '干': '一十 (MJ)', '擾': '手水 (QE)', '豐': '山廿 (UT)', '富': '十田 (JW)',
+      '詞': '卜口 (YR)', '彙': '女木 (VD)', '寫': '十火 (JF)', '力': '大尸 (KS)', '培': '土口 (GR)',
+      '養': '廿女 (TV)', '獨': '大戈 (KI)', '立': '卜一 (YM)', '思': '田心 (WP)', '考': '十大 (JK)',
+      '專': '十戈 (JI)', '注': '水土 (EG)', '使': '人大 (OK)', '終': '女卜 (VY)', '受': '月水 (BE)',
+      '益': '廿廿 (TT)', '校': '木大 (DK)', '園': '田女 (WV)', '團': '田戈 (WI)', '隊': '弓人 (NO)',
+      '知': '人大 (OK)', '堂': '火土 (FG)', '品': '口口 (RR)', '德': '竹心 (HP)', '精': '火月 (FB)',
+      '神': '戈中 (IL)', '重': '竹土 (HG)', '場': '土竹 (GH)', '所': '竹中 (HL)', '討': '卜戈 (YI)',
+      '論': '卜月 (YB)', '體': '月廿 (BT)', '育': '卜月 (YB)', '競': '卜山 (YU)', '賽': '十金 (JC)',
+      '互': '一弓 (MN)', '相': '木山 (DU)', '扶': '手人 (QO)', '彼': '竹水 (HE)', '此': '卜心 (YP)',
+      '鼓': '土水 (GE)', '勵': '一尸 (MS)', '傾': '人金 (OC)', '聽': '尸心 (SP)', '意': '卜心 (YP)',
+      '並': '廿金 (TC)', '共': '廿金 (TC)', '解': '弓手 (NQ)', '決': '水大 (EK)', '困': '田木 (WD)',
+      '次': '戈人 (IO)', '功': '一尸 (MS)', '程': '竹土 (HG)', '寶': '十金 (JC)', '貴': '中金 (LC)',
+      '驗': '尸人 (SO)', '變': '女大 (VK)', '加': '大口 (KR)', '信': '人口 (OR)', '農': '廿女 (TV)',
+      '夫': '手人 (QO)', '天': '一大 (MK)', '田': '田 (W)', '辛': '卜十 (YJ)', '勤': '廿尸 (TS)',
+      '耕': '手廿 (QT)', '突': '十大 (JK)', '野': '田弓 (WN)', '兔': '弓戈 (NI)', '從': '人人 (OO)',
+      '草': '廿十 (TJ)', '叢': '廿水 (TE)', '頭': '一金 (MC)', '撞': '手土 (QG)', '樹': '木戈 (DI)',
+      '樁': '木土 (DG)', '死': '一心 (MP)', '吹': '口人 (RO)', '灰': '大火 (KF)', '撿': '手人 (QO)',
+      '隻': '人水 (OE)', '肥': '月山 (BU)', '情': '心月 (PB)', '非': '中中 (LL)', '常': '火月 (FB)',
+      '後': '竹水 (HE)', '便': '人大 (OK)', '放': '卜大 (YK)', '具': '月金 (BC)', '守': '十戈 (JI)',
+      '旁': '卜尸 (YS)', '待': '竹戈 (HI)', '再': '一月 (MB)', '果': '田木 (WD)', '荒': '廿山 (TU)',
+      '廢': '戈水 (IE)', '卻': '金中 (CL)', '沒': '水水 (EE)', '故': '十大 (JK)', '告': '竹口 (HR)',
+      '訴': '卜竹 (YH)', '存': '大木 (KD)', '僥': '人山 (OU)', '倖': '人十 (OJ)', '必': '心竹 (PH)',
+      '腳': '月中 (BL)', '踏': '口日 (RA)', '實': '十金 (JC)', '努': '女尸 (VS)'
+    };
+
+    // ==================== 全域狀態變數 ====================
+    let currentMode = 'radical'; // 'radical' | 'practice' | 'test'
+    let selectedTimeLimit = 3; // 3 | 5 | 10 (分鐘)
+    let customTextSource = ''; // 上傳檔案或貼上文字的內容
+    let activePassageText = '';
+
+    // 計時與測驗狀態
+    let timerInterval = null;
+    let remainingSeconds = 180;
+    let totalSecondsLimit = 180;
+    let isTimerRunning = false;
+    let isSessionActive = false;
+
+    // 輔助字型練習狀態
+    let activeRadicalPool = []; // 當前練習題庫（可切換為錯題專屬題庫）
+    let isWeaknessDrillMode = false;
+    let currentRadicalItem = null;
+    let radCorrectCount = 0;
+    let radTotalAttempts = 0;
+    let radMistakeMap = {}; // { '艹': { item, count } }
+
+    // 文章打字狀態
+    let isComposing = false;
+    let typCorrectCount = 0;
+    let typTotalTypedCount = 0;
+    let typMistakeMap = {}; // { '字': count }
+
+    // 最新一次結算結果（供重試同步用）
+    let latestResultPayload = null;
+
+    // Web Audio API 音效上下文
+    let audioCtx = null;
+
+    // ==================== 初始化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 檢查網址是否有 ?sheetUrl=... 參數（老師分享連結用）
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramSheetUrl = urlParams.get('sheetUrl');
+      if (paramSheetUrl) {
+        localStorage.setItem('sucheng_google_sheet_url', paramSheetUrl);
+      }
+
+      // 恢復儲存的學生班級學號（方便連續練習）
+      const savedClass = localStorage.getItem('sucheng_student_class');
+      const savedId = localStorage.getItem('sucheng_student_id');
+      if (savedClass) document.getElementById('inputClass').value = savedClass;
+      if (savedId) document.getElementById('inputStudentId').value = savedId;
+
+      updateSheetConnectionUI();
+      handlePresetChange();
+      renderVirtualKeyboard();
+      renderReferenceGrid();
+      renderLocalRecordsTable();
+      setupTypingListeners();
+    });
+
+    // ==================== 音效與全螢幕工具 ====================
+    function playFeedbackTone(isSuccess) {
+      if (!document.getElementById('soundEffectToggle')?.checked) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (isSuccess) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+          osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08); // A5
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.12);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+          osc.frequency.linearRampToValueAtTime(165, audioCtx.currentTime + 0.15); // E3
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.18);
+        }
+      } catch (e) {
+        // 忽略不支援 Web Audio 的環境
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('瀏覽器限制無法自動進入全螢幕，請按 F11 鍵切換。', 'info');
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // ==================== UI 互動：模式與設定選擇 ====================
+    function selectMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+        card.classList.add('border-slate-200', 'bg-white');
+      });
+      const activeCard = document.getElementById(`modeCard-${mode}`);
+      activeCard.classList.remove('border-slate-200', 'bg-white');
+      activeCard.classList.add('border-indigo-600', 'bg-indigo-50/40');
+
+      const textSection = document.getElementById('textSourceSection');
+      const hintWrapper = document.getElementById('hintToggleWrapper');
+
+      if (mode === 'radical') {
+        textSection.classList.add('hidden');
+      } else {
+        textSection.classList.remove('hidden');
+        if (mode === 'practice') {
+          hintWrapper.classList.remove('hidden');
+        } else {
+          hintWrapper.classList.add('hidden');
+        }
+      }
+    }
+
+    function selectTimeLimit(mins) {
+      selectedTimeLimit = mins;
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+        btn.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`timeBtn-${mins}`);
+      activeBtn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+      activeBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+    }
+
+    // 處理內建文章切換與預覽
+    function handlePresetChange() {
+      if (customTextSource) return;
+      const idx = parseInt(document.getElementById('presetArticleSelect').value, 10);
+      const text = PRESET_ARTICLES[idx].content;
+      updatePreviewText(text);
+    }
+
+    // 處理上傳 .txt 檔案
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const raw = e.target.result || '';
+        const cleaned = raw.replace(/\r?\n|\r/g, '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) {
+          showToast('檔案內容為空，請選擇有效的文字檔！', 'error');
+          return;
+        }
+        customTextSource = cleaned;
+        document.getElementById('uploadedFileName').textContent = `已載入檔案：${file.name}`;
+        document.getElementById('uploadedFileName').classList.add('text-emerald-600', 'font-semibold');
+        document.getElementById('clearUploadBtn').classList.remove('hidden');
+        document.getElementById('presetArticleSelect').disabled = true;
+        document.getElementById('pasteCustomContainer').classList.add('hidden');
+        updatePreviewText(cleaned);
+        showToast(`成功載入文字檔「${file.name}」（共 ${cleaned.length} 字）`, 'success');
+      };
+      reader.onerror = function() {
+        showToast('讀取檔案失敗，請確認檔案格式為 UTF-8 純文字檔。', 'error');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // 切換直接貼上文章面板
+    function togglePasteCustomBox() {
+      const box = document.getElementById('pasteCustomContainer');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('pasteCustomTextarea').focus();
+      }
+    }
+
+    // 套用貼上的自訂文章
+    function applyPastedCustomText() {
+      const raw = document.getElementById('pasteCustomTextarea').value || '';
+      const cleaned = raw.replace(/\r?\n|\r/g, '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) {
+        showToast('請先輸入或貼上文章內容！', 'error');
+        return;
+      }
+      customTextSource = cleaned;
+      document.getElementById('txtFileInput').value = '';
+      document.getElementById('uploadedFileName').textContent = '目前使用：手動貼上之自訂文章';
+      document.getElementById('uploadedFileName').classList.add('text-emerald-600', 'font-semibold');
+      document.getElementById('clearUploadBtn').classList.remove('hidden');
+      document.getElementById('presetArticleSelect').disabled = true;
+      document.getElementById('pasteCustomContainer').classList.add('hidden');
+      updatePreviewText(cleaned);
+      showToast(`已套用自訂文章（共 ${cleaned.length} 字）`, 'success');
+    }
+
+    function clearCustomTextSource() {
+      customTextSource = '';
+      document.getElementById('txtFileInput').value = '';
+      document.getElementById('pasteCustomTextarea').value = '';
+      document.getElementById('uploadedFileName').textContent = '支援 UTF-8 編碼之 .txt 檔';
+      document.getElementById('uploadedFileName').classList.remove('text-emerald-600', 'font-semibold');
+      document.getElementById('clearUploadBtn').classList.add('hidden');
+      document.getElementById('presetArticleSelect').disabled = false;
+      handlePresetChange();
+      showToast('已恢復為內建教學範文', 'info');
+    }
+
+    function updatePreviewText(text) {
+      activePassageText = text;
+      document.getElementById('articlePreviewBox').textContent = text;
+      document.getElementById('previewCharCount').textContent = `共 ${text.length} 字`;
+    }
+
+    // ==================== 開始練習 / 測驗 ====================
+    function startSession(useWeaknessOnly = false) {
+      const className = document.getElementById('inputClass').value.trim();
+      const studentId = document.getElementById('inputStudentId').value.trim();
+
+      if (!className || !studentId) {
+        showToast('請先填寫「班級」與「學號」才能開始！', 'error');
+        if (!className) document.getElementById('inputClass').focus();
+        else document.getElementById('inputStudentId').focus();
+        return;
+      }
+
+      localStorage.setItem('sucheng_student_class', className);
+      localStorage.setItem('sucheng_student_id', studentId);
+
+      clearInterval(timerInterval);
+      totalSecondsLimit = selectedTimeLimit * 60;
+      remainingSeconds = totalSecondsLimit;
+      isTimerRunning = false;
+      isSessionActive = true;
+      isWeaknessDrillMode = useWeaknessOnly;
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+
+      if (currentMode === 'radical') {
+        startRadicalPractice(className, studentId, useWeaknessOnly);
+      } else {
+        startArticleTyping(className, studentId);
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startCountdownTimer(displayElementId) {
+      if (isTimerRunning) return;
+      isTimerRunning = true;
+      const notice = document.getElementById('timerStatusNotice');
+      if (notice) {
+        notice.textContent = '⏱️ 計時進行中...';
+        notice.className = 'text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg';
+      }
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        document.getElementById(displayElementId).textContent = formatTime(Math.max(0, remainingSeconds));
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          finishSession(false);
+        }
+      }, 1000);
+    }
+
+    // ==================== 模式 A：輔助字型與字根練習邏輯 ====================
+    function startRadicalPractice(className, studentId, useWeaknessOnly = false) {
+      radCorrectCount = 0;
+      radTotalAttempts = 0;
+
+      if (useWeaknessOnly && Object.keys(radMistakeMap).length > 0) {
+        activeRadicalPool = Object.values(radMistakeMap).map(entry => entry.item);
+        document.getElementById('radSessionTitle').textContent = `🎯 錯題弱點特訓（共 ${activeRadicalPool.length} 個部件）`;
+      } else {
+        activeRadicalPool = [...RADICAL_QUIZ_POOL];
+        document.getElementById('radSessionTitle').textContent = '輔助字型字根訓練';
+      }
+
+      radMistakeMap = {}; // 清空本輪錯誤紀錄
+
+      document.getElementById('radStudentBadge').textContent = `${className} - ${studentId}`;
+      document.getElementById('radTimerDisplay').textContent = formatTime(remainingSeconds);
+      document.getElementById('radCorrectDisplay').textContent = '0';
+      document.getElementById('radAccuracyDisplay').textContent = '100%';
+      document.getElementById('radFeedbackBanner').innerHTML = '<span class="text-slate-400">請直接按下實體鍵盤對應的英文鍵（A - Y），或點擊下方虛擬鍵盤</span>';
+
+      document.getElementById('radicalPracticeScreen').classList.remove('hidden');
+      renderVirtualKeyboard();
+      nextRadicalQuestion();
+      startCountdownTimer('radTimerDisplay');
+    }
+
+    function nextRadicalQuestion() {
+      let nextItem;
+      do {
+        nextItem = activeRadicalPool[Math.floor(Math.random() * activeRadicalPool.length)];
+      } while (currentRadicalItem && nextItem.glyph === currentRadicalItem.glyph && activeRadicalPool.length > 1);
+
+      currentRadicalItem = nextItem;
+      renderCurrentRadicalQuestion();
+    }
+
+    function renderCurrentRadicalQuestion() {
+      if (!currentRadicalItem) return;
+      document.getElementById('radTargetGlyph').textContent = currentRadicalItem.glyph;
+      document.getElementById('radCategoryTag').textContent = currentRadicalItem.type;
+      document.getElementById('radGroupTag').textContent = currentRadicalItem.group;
+
+      const showHint = document.getElementById('radShowHintToggle').checked;
+      const exEl = document.getElementById('radExampleText');
+      if (showHint) {
+        exEl.textContent = currentRadicalItem.example;
+        exEl.classList.remove('invisible');
+      } else {
+        exEl.classList.add('invisible');
+      }
+    }
+
+    function flashVirtualKey(keyChar, isCorrect) {
+      const keyBtn = document.getElementById(`vkey-${keyChar}`);
+      if (!keyBtn) return;
+      const cls = isCorrect ? 'key-flash-correct' : 'key-flash-wrong';
+      keyBtn.classList.add(cls);
+      setTimeout(() => {
+        keyBtn.classList.remove(cls);
+      }, 220);
+    }
+
+    function handleRadicalKeyAnswer(pressedKey) {
+      if (!isSessionActive || currentMode !== 'radical' || !currentRadicalItem) return;
+      const upperKey = pressedKey.toUpperCase();
+      // 僅接受 A-Y 有效字根鍵（排除 Z 重碼鍵與 X 難字鍵）
+      if (!/^[A-Y]$/.test(upperKey) || upperKey === 'X') return;
+
+      radTotalAttempts++;
+      const banner = document.getElementById('radFeedbackBanner');
+
+      if (upperKey === currentRadicalItem.key) {
+        radCorrectCount++;
+        playFeedbackTone(true);
+        flashVirtualKey(upperKey, true);
+        banner.innerHTML = `<span class="text-emerald-600">✓ 正確！「${currentRadicalItem.glyph}」屬於【${currentRadicalItem.root} (${currentRadicalItem.key})】</span>`;
+        document.getElementById('radCorrectDisplay').textContent = radCorrectCount;
+        updateRadicalAccuracy();
+        nextRadicalQuestion();
+      } else {
+        playFeedbackTone(false);
+        flashVirtualKey(upperKey, false);
+        // 記錄錯題統計
+        const glyph = currentRadicalItem.glyph;
+        if (!radMistakeMap[glyph]) {
+          radMistakeMap[glyph] = { item: currentRadicalItem, count: 0 };
+        }
+        radMistakeMap[glyph].count++;
+
+        const pressedObj = CANGJIE_RADICALS.find(r => r.key === upperKey);
+        const pressedName = pressedObj ? `${pressedObj.root}(${upperKey})` : upperKey;
+        banner.innerHTML = `<span class="text-rose-600">✕ 錯誤！你按了 ${pressedName}，「${currentRadicalItem.glyph}」應屬【${currentRadicalItem.root} (${currentRadicalItem.key})】</span>`;
+        updateRadicalAccuracy();
+      }
+    }
+
+    function updateRadicalAccuracy() {
+      const acc = radTotalAttempts === 0 ? 100 : Math.round((radCorrectCount / radTotalAttempts) * 100);
+      document.getElementById('radAccuracyDisplay').textContent = `${acc}%`;
+    }
+
+    // 實體鍵盤監聽（用於輔助字型練習）
+    window.addEventListener('keydown', (e) => {
+      if (isSessionActive && currentMode === 'radical') {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+          handleRadicalKeyAnswer(e.key);
+        }
+      }
+    });
+
+    function getGroupKeyStyle(group, useColor) {
+      if (!useColor) {
+        return 'border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400';
+      }
+      switch (group) {
+        case '哲理類':
+          return 'border-amber-200 bg-amber-50/70 hover:bg-amber-100 hover:border-amber-400';
+        case '筆畫類':
+          return 'border-sky-200 bg-sky-50/70 hover:bg-sky-100 hover:border-sky-400';
+        case '人體類':
+          return 'border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 hover:border-emerald-400';
+        case '字形類':
+          return 'border-purple-200 bg-purple-50/70 hover:bg-purple-100 hover:border-purple-400';
+        default:
+          return 'border-slate-200 bg-slate-50';
+      }
+    }
+
+    function renderVirtualKeyboard() {
+      const container = document.getElementById('virtualCangjieKeyboard');
+      const useColor = document.getElementById('radColorGroupToggle')?.checked ?? true;
+      const legend = document.getElementById('groupColorLegend');
+      if (legend) {
+        legend.classList.toggle('hidden', !useColor);
+      }
+
+      const rowOffsets = ['', 'pl-6', 'pl-14']; // 模擬實體鍵盤三行錯位縮排
+
+      container.innerHTML = QWERTY_ROWS.map((rowKeys, rowIndex) => {
+        const keysHtml = rowKeys.map(k => {
+          const item = CANGJIE_RADICALS.find(r => r.key === k);
+          if (item && item.isSpecial) {
+            return `
+              <button type="button" disabled title="${item.desc}"
+                class="flex-1 py-2 px-1 rounded-xl border border-slate-200 bg-slate-100/70 text-slate-400 cursor-not-allowed flex flex-col items-center justify-center">
+                <span class="text-base font-bold">${item.root}</span>
+                <span class="text-[11px] font-mono font-bold">${item.key}</span>
+              </button>
+            `;
+          }
+          const colorCls = getGroupKeyStyle(item.group, useColor);
+          return `
+            <button type="button" id="vkey-${item.key}" onclick="handleRadicalKeyAnswer('${item.key}')"
+              class="flex-1 py-2 px-1 rounded-xl border ${colorCls} transition-all duration-100 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-lg font-bold text-slate-800">${item.root}</span>
+              <span class="text-[11px] font-mono font-bold text-indigo-700">${item.key}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `<div class="flex gap-1.5 sm:gap-2 ${rowOffsets[rowIndex]}">${keysHtml}</div>`;
+      }).join('');
+    }
+
+    // ==================== 模式 B & C：文章打字練習 / 正式測驗邏輯 ====================
+    function startArticleTyping(className, studentId) {
+      typCorrectCount = 0;
+      typTotalTypedCount = 0;
+      typMistakeMap = {};
+
+      document.getElementById('typStudentBadge').textContent = `${className} - ${studentId}`;
+      document.getElementById('typModeBadge').textContent = isWeaknessDrillMode
+        ? '🎯 錯字弱點特訓'
+        : (currentMode === 'practice' ? '文章打字練習' : '正式打字測驗');
+      document.getElementById('typTimerDisplay').textContent = formatTime(remainingSeconds);
+      document.getElementById('typCorrectDisplay').textContent = '0';
+      document.getElementById('typCpmDisplay').textContent = '0';
+      document.getElementById('typAccuracyDisplay').textContent = '100%';
+
+      const notice = document.getElementById('timerStatusNotice');
+      notice.textContent = '⏳ 輸入第一個字元後自動開始倒數計時';
+      notice.className = 'text-xs font-medium text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg';
+
+      // 是否顯示拆碼提示列
+      const showHint = (currentMode === 'practice' || isWeaknessDrillMode) && document.getElementById('showCodeHintCheckbox').checked;
+      const hintBar = document.getElementById('suchengHintBar');
+      if (showHint) {
+        hintBar.classList.remove('hidden');
+      } else {
+        hintBar.classList.add('hidden');
+      }
+
+      const inputBox = document.getElementById('typingInputBox');
+      inputBox.value = '';
+      document.getElementById('typingScreen').classList.remove('hidden');
+
+      renderTargetPassage('');
+      setTimeout(() => inputBox.focus(), 100);
+    }
+
+    function setupTypingListeners() {
+      const inputBox = document.getElementById('typingInputBox');
+
+      inputBox.addEventListener('compositionstart', () => {
+        isComposing = true;
+        if (isSessionActive && !isTimerRunning) {
+          startCountdownTimer('typTimerDisplay');
+        }
+      });
+
+      inputBox.addEventListener('compositionend', () => {
+        isComposing = false;
+        evaluateTypingInput();
+      });
+
+      inputBox.addEventListener('input', () => {
+        if (isSessionActive && !isTimerRunning && inputBox.value.length > 0) {
+          startCountdownTimer('typTimerDisplay');
+        }
+        if (!isComposing) {
+          evaluateTypingInput();
+        }
+      });
+    }
+
+    function evaluateTypingInput() {
+      if (!isSessionActive || currentMode === 'radical') return;
+      const inputVal = document.getElementById('typingInputBox').value;
+      renderTargetPassage(inputVal);
+
+      if (inputVal.length >= activePassageText.length) {
+        finishSession(false);
+      }
+    }
+
+    function renderTargetPassage(typedText) {
+      const container = document.getElementById('targetPassageContainer');
+      const targetChars = Array.from(activePassageText);
+      const typedChars = Array.from(typedText);
+
+      let correct = 0;
+      const currentMistakes = {};
+
+      const htmlParts = targetChars.map((char, idx) => {
+        if (idx < typedChars.length) {
+          if (typedChars[idx] === char) {
+            correct++;
+            return `<span class="text-emerald-700 bg-emerald-100/80 rounded px-0.5">${escapeHtml(char)}</span>`;
+          } else {
+            currentMistakes[char] = (currentMistakes[char] || 0) + 1;
+            return `<span class="text-rose-700 bg-rose-200/90 rounded px-0.5 underline decoration-rose-500">${escapeHtml(char)}</span>`;
+          }
+        } else if (idx === typedChars.length) {
+          return `<span class="char-current text-indigo-900 font-bold rounded px-0.5">${escapeHtml(char)}</span>`;
+        } else {
+          return `<span class="text-slate-700">${escapeHtml(char)}</span>`;
+        }
+      });
+
+      typMistakeMap = currentMistakes;
+      container.innerHTML = htmlParts.join('');
+
+      const currentSpan = container.querySelector('.char-current');
+      if (currentSpan) {
+        currentSpan.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      typCorrectCount = correct;
+      typTotalTypedCount = typedChars.length;
+
+      document.getElementById('typCorrectDisplay').textContent = typCorrectCount;
+      document.getElementById('typProgressText').textContent = `進度：${Math.min(typedChars.length, targetChars.length)} / ${targetChars.length} 字`;
+
+      const acc = typTotalTypedCount === 0 ? 100 : Math.round((typCorrectCount / typTotalTypedCount) * 100);
+      document.getElementById('typAccuracyDisplay').textContent = `${acc}%`;
+
+      const elapsedSec = Math.max(1, totalSecondsLimit - remainingSeconds);
+      const cpm = Math.round((typCorrectCount / elapsedSec) * 60);
+      document.getElementById('typCpmDisplay').textContent = isTimerRunning ? cpm : 0;
+
+      const nextChar = targetChars[typedChars.length];
+      if (nextChar) {
+        document.getElementById('hintCurrentChar').textContent = nextChar;
+        const code = COMMON_SUCHENG_CODES[nextChar];
+        if (code) {
+          document.getElementById('hintCurrentCode').textContent = code;
+        } else {
+          document.getElementById('hintCurrentCode').textContent = '請依首尾碼取碼（或查閱右上角輔助字型表）';
+        }
+      }
+    }
+
+    // ==================== 結束測驗、弱點分析與成績結算 ====================
+    function finishSession(isManualEarly) {
+      if (!isSessionActive) return;
+      isSessionActive = false;
+      clearInterval(timerInterval);
+
+      const className = document.getElementById('inputClass').value.trim();
+      const studentId = document.getElementById('inputStudentId').value.trim();
+
+      const usedSeconds = Math.max(1, totalSecondsLimit - remainingSeconds);
+      const usedFormatted = formatTime(usedSeconds);
+
+      let modeLabel = '';
+      let accurateChars = 0;
+      let totalChars = 0;
+
+      if (currentMode === 'radical') {
+        modeLabel = isWeaknessDrillMode ? '輔助字型錯題特訓' : '輔助字型練習';
+        accurateChars = radCorrectCount;
+        totalChars = radTotalAttempts;
+      } else if (currentMode === 'practice') {
+        modeLabel = isWeaknessDrillMode ? '錯字弱點特訓' : '文章打字練習';
+        accurateChars = typCorrectCount;
+        totalChars = typTotalTypedCount;
+      } else {
+        modeLabel = '正式打字測驗';
+        accurateChars = typCorrectCount;
+        totalChars = typTotalTypedCount;
+      }
+
+      const accuracyRate = totalChars === 0 ? '0%' : `${((accurateChars / totalChars) * 100).toFixed(1)}%`;
+      const cpm = Math.round((accurateChars / usedSeconds) * 60);
+      const nowStr = new Date().toLocaleString('zh-Hant', { hour12: false });
+
+      document.getElementById('radicalPracticeScreen').classList.add('hidden');
+      document.getElementById('typingScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      document.getElementById('resTimestamp').textContent = `完成時間：${nowStr}`;
+      document.getElementById('resStudentInfo').textContent = `${className} - ${studentId}`;
+      document.getElementById('resMode').textContent = modeLabel;
+      document.getElementById('resTimeUsed').textContent = `${selectedTimeLimit}分鐘 / ${usedFormatted}`;
+      document.getElementById('resAccurateChars').textContent = `${accurateChars} 字`;
+      document.getElementById('resCpm').textContent = `${cpm} 字/分`;
+      document.getElementById('resTotalChars').textContent = `${totalChars} 字`;
+      document.getElementById('resAccuracy').textContent = accuracyRate;
+
+      renderWeaknessAnalysis();
+
+      latestResultPayload = {
+        timestamp: nowStr,
+        className: className,
+        studentId: studentId,
+        mode: modeLabel,
+        timeLimit: `${selectedTimeLimit} 分鐘`,
+        timeUsed: usedFormatted,
+        accurateChars: accurateChars,
+        totalChars: totalChars,
+        accuracy: accuracyRate,
+        cpm: cpm,
+        synced: false
+      };
+
+      saveRecordLocally(latestResultPayload);
+      syncToGoogleSheet(latestResultPayload);
+    }
+
+    // 渲染本輪錯題弱點分析
+    function renderWeaknessAnalysis() {
+      const container = document.getElementById('weaknessListContainer');
+      const retryBtn = document.getElementById('retryWeaknessBtn');
+
+      if (currentMode === 'radical') {
+        const entries = Object.values(radMistakeMap).sort((a, b) => b.count - a.count);
+        if (entries.length === 0) {
+          container.innerHTML = '<span class="text-emerald-700 font-semibold">🌟 太棒了！本輪所有輔助字型全部一次答對，沒有錯題！</span>';
+          retryBtn.classList.add('hidden');
+        } else {
+          container.innerHTML = entries.map(e => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-slate-800 shadow-2xs">
+              <strong class="text-base text-rose-600">${e.item.glyph}</strong>
+              <span>→ 應屬 <strong>${e.item.root}(${e.item.key})</strong></span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">錯 ${e.count} 次</span>
+            </span>
+          `).join('');
+          retryBtn.classList.remove('hidden');
+        }
+      } else {
+        const entries = Object.entries(typMistakeMap).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          container.innerHTML = '<span class="text-emerald-700 font-semibold">🌟 表現完美！本輪輸入的文字零錯誤！</span>';
+          retryBtn.classList.add('hidden');
+        } else {
+          container.innerHTML = entries.map(([ch, cnt]) => {
+            const codeHint = COMMON_SUCHENG_CODES[ch] ? ` [${COMMON_SUCHENG_CODES[ch]}]` : '';
+            return `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-slate-800 shadow-2xs">
+                <strong class="text-base text-rose-600">${escapeHtml(ch)}</strong>
+                <span class="text-indigo-700 font-medium">${codeHint}</span>
+                <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">錯 ${cnt} 次</span>
+              </span>
+            `;
+          }).join('');
+          retryBtn.classList.remove('hidden');
+        }
+      }
+    }
+
+    // 針對錯題再練一次
+    function startWeaknessDrill() {
+      if (currentMode === 'radical') {
+        startSession(true);
+      } else {
+        const wrongChars = Object.keys(typMistakeMap);
+        if (wrongChars.length === 0) return;
+        // 將錯字重複組合成特訓短文（共約 25-30 字）
+        let drillText = '';
+        while (drillText.length < 25) {
+          drillText += wrongChars.join('');
+        }
+        activePassageText = drillText.slice(0, 30);
+        startSession(true);
+      }
+    }
+
+    function resetToSetup() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+      // 恢復原本選擇的文章
+      if (customTextSource) {
+        activePassageText = customTextSource;
+      } else {
+        handlePresetChange();
+      }
+    }
+
+    // ==================== Google Sheet 同步與本機紀錄 ====================
+    async function syncToGoogleSheet(payload) {
+      const sheetUrl = localStorage.getItem('sucheng_google_sheet_url') || '';
+      const box = document.getElementById('syncStatusBox');
+      const icon = document.getElementById('syncIcon');
+      const title = document.getElementById('syncTitle');
+      const desc = document.getElementById('syncDesc');
+      const retryBtn = document.getElementById('retrySyncBtn');
+
+      if (!sheetUrl) {
+        box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-amber-50 border-amber-200';
+        icon.textContent = '💾';
+        title.textContent = '已儲存至本機紀錄（尚未設定 Google Sheet 網址）';
+        desc.textContent = '老師可點擊右上角「老師設定」貼上 Google Apps Script 網址以啟用雲端自動收卷。';
+        retryBtn.classList.add('hidden');
+        return;
+      }
+
+      box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-indigo-50 border-indigo-200';
+      icon.textContent = '⏳';
+      title.textContent = '正在同步成績至 Google Sheet...';
+      desc.textContent = '請稍候，正在傳送資料至老師的試算表...';
+      retryBtn.classList.add('hidden');
+
+      try {
+        await fetch(sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8',
+          },
+          body: JSON.stringify(payload)
+        });
+
+        markLatestRecordSynced();
+        box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-emerald-50 border-emerald-200';
+        icon.textContent = '✅';
+        title.textContent = '成績已成功同步至 Google Sheet！';
+        desc.textContent = `已傳送：${payload.className} (${payload.studentId}) - 準確 ${payload.accurateChars} 字`;
+        showToast('成績已同步至 Google Sheet！', 'success');
+      } catch (err) {
+        console.error('Google Sheet Sync Error:', err);
+        box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-rose-50 border-rose-200';
+        icon.textContent = '⚠️';
+        title.textContent = '雲端同步失敗（成績已安全儲存在本機）';
+        desc.textContent = '請檢查網路連線或確認 Google Apps Script 網址是否正確。';
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    function retryGoogleSheetSync() {
+      if (latestResultPayload) {
+        syncToGoogleSheet(latestResultPayload);
+      }
+    }
+
+    async function testSheetConnection() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('請先輸入正確的 Google Apps Script 網址！', 'error');
+        return;
+      }
+      saveSheetUrl();
+      const testPayload = {
+        timestamp: new Date().toLocaleString('zh-Hant', { hour12: false }),
+        className: '測試班級',
+        studentId: '00',
+        mode: '系統連線測試',
+        timeLimit: '0 分鐘',
+        timeUsed: '00:01',
+        accurateChars: 100,
+        totalChars: 100,
+        accuracy: '100%',
+        cpm: 60
+      };
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(testPayload)
+        });
+        showToast('已發送測試資料！請檢查你的 Google Sheet 是否新增了一筆「測試班級」紀錄。', 'success');
+      } catch (e) {
+        showToast('連線測試失敗，請確認網址權限是否設為「所有人 (Anyone)」。', 'error');
+      }
+    }
+
+    function saveRecordLocally(record) {
+      const records = JSON.parse(localStorage.getItem('sucheng_local_records') || '[]');
+      records.unshift(record);
+      localStorage.setItem('sucheng_local_records', JSON.stringify(records));
+      renderLocalRecordsTable();
+    }
+
+    function markLatestRecordSynced() {
+      const records = JSON.parse(localStorage.getItem('sucheng_local_records') || '[]');
+      if (records.length > 0) {
+        records[0].synced = true;
+        localStorage.setItem('sucheng_local_records', JSON.stringify(records));
+        renderLocalRecordsTable();
+      }
+    }
+
+    function renderLocalRecordsTable() {
+      const records = JSON.parse(localStorage.getItem('sucheng_local_records') || '[]');
+      const tbody = document.getElementById('localRecordsTableBody');
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-400">暫無練習或測驗紀錄</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = records.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 text-slate-500 whitespace-nowrap">${escapeHtml(r.timestamp)}</td>
+          <td class="p-2.5 font-bold text-slate-800">${escapeHtml(r.className)}</td>
+          <td class="p-2.5 font-bold text-slate-800">${escapeHtml(r.studentId)}</td>
+          <td class="p-2.5 text-slate-700">${escapeHtml(r.mode)}</td>
+          <td class="p-2.5 text-slate-600">${escapeHtml(r.timeUsed)}</td>
+          <td class="p-2.5 font-bold text-emerald-700">${r.accurateChars} 字</td>
+          <td class="p-2.5 text-slate-700">${escapeHtml(r.accuracy)}</td>
+          <td class="p-2.5 font-bold text-indigo-600">${r.cpm} 字/分</td>
+          <td class="p-2.5">
+            ${r.synced
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">已同步</span>'
+              : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-medium">僅本機</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportLocalRecordsCsv() {
+      const records = JSON.parse(localStorage.getItem('sucheng_local_records') || '[]');
+      if (records.length === 0) {
+        showToast('目前沒有可匯出的成績紀錄！', 'error');
+        return;
+      }
+
+      const headers = ['時間', '班級', '學號', '模式', '限時', '實際用時', '準確字數', '總字數', '準確率', '速度(字/分)', '雲端同步'];
+      const rows = records.map(r => [
+        r.timestamp, r.className, r.studentId, r.mode, r.timeLimit, r.timeUsed,
+        r.accurateChars, r.totalChars, r.accuracy, r.cpm, r.synced ? '是' : '否'
+      ]);
+
+      const csvContent = '\uFEFF' + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `速成練習測驗成績單_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 CSV 成績單！', 'success');
+    }
+
+    function clearLocalRecords() {
+      localStorage.removeItem('sucheng_local_records');
+      renderLocalRecordsTable();
+      showToast('已清空本機成績紀錄', 'success');
+    }
+
+    // ==================== 老師設定與參考表彈窗控制 ====================
+    function openTeacherModal() {
+      const savedUrl = localStorage.getItem('sucheng_google_sheet_url') || '';
+      document.getElementById('sheetUrlInput').value = savedUrl;
+      updateShareLinkBox(savedUrl);
+      renderLocalRecordsTable();
+      document.getElementById('teacherModal').classList.remove('hidden');
+    }
+
+    function closeTeacherModal() {
+      document.getElementById('teacherModal').classList.add('hidden');
+    }
+
+    function saveSheetUrl() {
+      const url = document.getElementById('sheetUrlInput').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        showToast('請輸入正確的 Google Apps Script 網址（以 https://script.google.com/ 開頭）', 'error');
+        return;
+      }
+      localStorage.setItem('sucheng_google_sheet_url', url);
+      updateSheetConnectionUI();
+      updateShareLinkBox(url);
+      showToast(url ? '已儲存 Google Sheet 同步網址！' : '已清除 Google Sheet 網址', 'success');
+    }
+
+    function updateSheetConnectionUI() {
+      const url = localStorage.getItem('sucheng_google_sheet_url');
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = '已連結 Google Sheet';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = '尚未連結 Google Sheet';
+      }
+    }
+
+    function updateShareLinkBox(url) {
+      const box = document.getElementById('shareLinkBox');
+      const input = document.getElementById('studentShareUrlInput');
+      if (url) {
+        const baseUrl = window.location.origin + window.location.pathname;
+        input.value = `${baseUrl}?sheetUrl=${encodeURIComponent(url)}`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function copyStudentShareUrl() {
+      const input = document.getElementById('studentShareUrlInput');
+      input.select();
+      document.execCommand('copy');
+      showToast('已複製學生專用連結！可直接發送給學生使用。', 'success');
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('appsScriptCodeBlock').textContent;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = code;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('已複製 Google Apps Script 程式碼！', 'success');
+    }
+
+    function openReferenceModal() {
+      document.getElementById('referenceModal').classList.remove('hidden');
+    }
+
+    function closeReferenceModal() {
+      document.getElementById('referenceModal').classList.add('hidden');
+    }
+
+    function renderReferenceGrid() {
+      const grid = document.getElementById('referenceGrid');
+      const rowTitles = [
+        '第一行（上排鍵：Q W E R T Y U I O P）',
+        '第二行（中排基準鍵：A S D F G H J K L）',
+        '第三行（下排鍵：Z X C V B N M）'
+      ];
+
+      grid.innerHTML = QWERTY_ROWS.map((rowKeys, rowIdx) => {
+        const cardsHtml = rowKeys.map(k => {
+          const item = CANGJIE_RADICALS.find(r => r.key === k);
+          const isSpecial = item.isSpecial;
+          return `
+            <div class="p-3 rounded-xl border ${isSpecial ? 'border-slate-200 bg-slate-100/60 opacity-80' : 'border-slate-200 bg-slate-50/70 hover:bg-white'} transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg ${isSpecial ? 'bg-slate-400' : 'bg-indigo-600'} text-white font-bold flex items-center justify-center text-base">${item.root}</span>
+                  <span class="font-mono font-bold ${isSpecial ? 'text-slate-500' : 'text-indigo-700'} text-sm">按鍵 ${item.key}</span>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600">${item.group}</span>
+              </div>
+              <div class="flex flex-wrap gap-1 mb-2">
+                ${item.aux.map(glyph => `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-sm font-medium text-slate-800">${glyph}</span>`).join('')}
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">${item.desc}</p>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg inline-block">
+              ${rowTitles[rowIdx]}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 工具函式 ====================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100 pointer-events-auto`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
