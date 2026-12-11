@@ -135,21 +135,59 @@
         <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold text-slate-800">第一步：填寫學生資料與選擇練習／測驗項目</h2>
-            <p class="text-sm text-slate-500 mt-1">請先輸入班級與學號，完成後系統將記錄時間、準確字數與錯題分析，並可自行選擇是否繳交成績。</p>
+            <p class="text-sm text-slate-500 mt-1">請先選擇班級與輸入學號，完成後系統將記錄時間、準確字數與錯題分析，並可自行選擇是否繳交成績。</p>
           </div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start">
             ✓ 217 張速成輔助字形圖片題庫
           </span>
         </div>
 
-        <!-- 1. 學生資料填寫 -->
+        <!-- 1. 學生資料填寫（班級下拉式選單：6個年級，每級4班） -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
           <div>
             <label for="inputClass" class="block text-sm font-bold text-slate-700 mb-1.5">
               班級 <span class="text-rose-500">*</span>
             </label>
-            <input type="text" id="inputClass" placeholder="例如：1A、2B、中三甲"
-              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-base" />
+            <select id="inputClass"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-base">
+              <option value="">-- 請選擇班級 --</option>
+              <optgroup label="一年級">
+                <option value="1A">1A</option>
+                <option value="1B">1B</option>
+                <option value="1C">1C</option>
+                <option value="1D">1D</option>
+              </optgroup>
+              <optgroup label="二年級">
+                <option value="2A">2A</option>
+                <option value="2B">2B</option>
+                <option value="2C">2C</option>
+                <option value="2D">2D</option>
+              </optgroup>
+              <optgroup label="三年級">
+                <option value="3A">3A</option>
+                <option value="3B">3B</option>
+                <option value="3C">3C</option>
+                <option value="3D">3D</option>
+              </optgroup>
+              <optgroup label="四年級">
+                <option value="4A">4A</option>
+                <option value="4B">4B</option>
+                <option value="4C">4C</option>
+                <option value="4D">4D</option>
+              </optgroup>
+              <optgroup label="五年級">
+                <option value="5A">5A</option>
+                <option value="5B">5B</option>
+                <option value="5C">5C</option>
+                <option value="5D">5D</option>
+              </optgroup>
+              <optgroup label="六年級">
+                <option value="6A">6A</option>
+                <option value="6B">6B</option>
+                <option value="6C">6C</option>
+                <option value="6D">6D</option>
+              </optgroup>
+            </select>
           </div>
           <div>
             <label for="inputStudentId" class="block text-sm font-bold text-slate-700 mb-1.5">
@@ -661,7 +699,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
           <h3 class="text-lg font-bold text-slate-800">⚙️ 老師設定 / 成績紀錄與 Google Sheet 同步</h3>
-          <p class="text-xs text-slate-500">設定完成後，學生於結算畫面點擊「繳交結果給老師」便會將成績寫入你的 Google 試算表</p>
+          <p class="text-xs text-slate-500">設定完成後，學生點擊「繳交結果給老師」便會自動依班級寫入對應分頁（1A～6D）</p>
         </div>
         <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">
           ✕
@@ -688,7 +726,7 @@
           <!-- 學生專用連結產生區 -->
           <div id="shareLinkBox" class="hidden pt-3 border-t border-indigo-200/80 space-y-1.5">
             <div class="text-xs font-bold text-indigo-900">
-              ✨ 學生專用連結（將此連結發給學生，學生完成後可自行選擇「繳交結果」寫入你的 Google Sheet）：
+              ✨ 學生專用連結（將此連結發給學生，學生完成後可自行選擇「繳交結果」寫入對應班級分頁）：
             </div>
             <div class="flex gap-2">
               <input type="text" id="studentShareUrlInput" readonly
@@ -737,10 +775,10 @@
           </div>
         </div>
 
-        <!-- 3. Google Apps Script 程式碼與 5 步驟設定教學 -->
+        <!-- 3. Google Apps Script 程式碼與 5 步驟設定教學（支援自動依班別分頁） -->
         <div class="border border-slate-200 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="font-bold text-slate-800 text-sm">3. Google Sheet 自動收卷設定教學（5 步驟）</h4>
+            <h4 class="font-bold text-slate-800 text-sm">3. Google Sheet 自動分頁收卷設定教學（5 步驟）</h4>
             <button onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
               📋 一鍵複製程式碼
             </button>
@@ -748,16 +786,26 @@
           <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>建立一個新的 <strong>Google 試算表 (Google Sheets)</strong>。</li>
             <li>點擊上方選單的 <strong>「擴充功能」 → 「Apps Script」</strong>。</li>
-            <li>刪除編輯器內原本的程式碼，貼上下方完整程式碼並按儲存（若試算表第一列為空，程式會自動補上表頭）。</li>
-            <li>點擊右上角 <strong>「部署」 → 「新增部署作業」</strong>，類型選擇 <strong>「網頁應用程式 (Web app)」</strong>。</li>
+            <li>刪除編輯器內原本的程式碼，貼上下方完整程式碼並按儲存（系統會自動為每個班別建立獨立分頁並補上表頭）。</li>
+            <li>點擊右上角 <strong>「部署」 → 「新增部署作業」</strong>（若曾部署過，請點「管理部署作業」→「編輯」→選擇「新版本」），類型選擇 <strong>「網頁應用程式 (Web app)」</strong>。</li>
             <li>將「誰可以存取」設為 <strong>「所有人 (Anyone)」</strong>，完成部署並授權後，複製產生的 <strong>網頁應用程式網址</strong> 貼回上方欄位即可！</li>
           </ol>
           <pre id="appsScriptCodeBlock" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed font-mono">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  // 依班級名稱取得或自動建立對應分頁（例如：1A、1B...6D）
+  var sheetName = String(data.className || "未分類").trim();
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+  }
+  
+  // 若該班級分頁尚未有表頭，自動寫入表頭
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["時間", "班級", "學號", "模式", "限時", "實際用時", "準確字數", "總字數", "準確率", "速度(字/分)"]);
   }
-  var data = JSON.parse(e.postData.contents);
+  
   sheet.appendRow([
     data.timestamp,
     data.className,
@@ -770,7 +818,8 @@
     data.accuracy,
     data.cpm
   ]);
-  return ContentService.createTextOutput(JSON.stringify({ "result": "success" }))
+  
+  return ContentService.createTextOutput(JSON.stringify({ "result": "success", "sheet": sheetName }))
     .setMimeType(ContentService.MimeType.JSON);
 }</pre>
         </div>
@@ -987,10 +1036,13 @@
         localStorage.setItem('sucheng_google_sheet_url', paramSheetUrl);
       }
 
-      // 恢復學生班級與學號
+      // 恢復學生班級與學號（若先前存有有效選項則自動選取）
       const savedClass = localStorage.getItem('sucheng_student_class');
       const savedId = localStorage.getItem('sucheng_student_id');
-      if (savedClass) document.getElementById('inputClass').value = savedClass;
+      const classSelect = document.getElementById('inputClass');
+      if (savedClass && Array.from(classSelect.options).some(opt => opt.value === savedClass)) {
+        classSelect.value = savedClass;
+      }
       if (savedId) document.getElementById('inputStudentId').value = savedId;
 
       updateSheetConnectionUI();
@@ -1184,7 +1236,7 @@
       const studentId = document.getElementById('inputStudentId').value.trim();
 
       if (!className || !studentId) {
-        showToast('請先填寫「班級」與「學號」才能開始！', 'error');
+        showToast('請先選擇「班級」並填寫「學號」才能開始！', 'error');
         if (!className) document.getElementById('inputClass').focus();
         else document.getElementById('inputStudentId').focus();
         return;
@@ -1467,6 +1519,7 @@
       document.getElementById('typCpmDisplay').textContent = '0';
       document.getElementById('typAccuracyDisplay').textContent = '100%';
       document.getElementById('typTypedCountLabel').textContent = '已輸入：0 字';
+      document.getElementById('typProgressPercentLabel').textContent = '完成進度：0%%';
       document.getElementById('typProgressPercentLabel').textContent = '完成進度：0%';
       document.getElementById('typProgressBar').style.width = '0%';
 
@@ -1669,7 +1722,7 @@
         synced: false
       };
 
-      // 先儲存至本機紀錄，但不自動上傳，改為顯示選擇提示
+      // 先儲存至本機紀錄，不自動上傳，改為顯示選擇提示
       saveRecordLocally(latestResultPayload);
       prepareSyncChoiceUI();
     }
@@ -1806,7 +1859,7 @@
       postActionRow.classList.add('hidden');
       box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-indigo-50 border-indigo-200';
       icon.textContent = '⏳';
-      title.textContent = '正在繳交結果... 寫入 Google Sheet 中';
+      title.textContent = `正在繳交結果... 寫入【${latestResultPayload.className}】分頁中`;
       desc.textContent = '請稍候，正在傳送你的班級、學號與成績給老師...';
 
       try {
@@ -1823,9 +1876,9 @@
         markLatestRecordSynced();
         box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-emerald-50 border-emerald-200';
         icon.textContent = '✅';
-        title.textContent = '繳交成功！成績已傳送至老師的 Google Sheet';
+        title.textContent = `繳交成功！成績已寫入老師 Google Sheet 的【${latestResultPayload.className}】分頁`;
         desc.textContent = `已傳送：${latestResultPayload.className} (${latestResultPayload.studentId}) · 準確 ${latestResultPayload.accurateChars} · 速度 ${latestResultPayload.cpm}/分`;
-        showToast('已成功繳交結果給老師！', 'success');
+        showToast(`已成功繳交至【${latestResultPayload.className}】分頁！`, 'success');
       } catch (err) {
         console.error('Google Sheet Sync Error:', err);
         box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-rose-50 border-rose-200';
@@ -1846,7 +1899,7 @@
       saveSheetUrl();
       const testPayload = {
         timestamp: new Date().toLocaleString('zh-Hant', { hour12: false }),
-        className: '測試班級',
+        className: '測試分頁',
         studentId: '00',
         mode: '系統連線測試',
         timeLimit: '0 分鐘',
@@ -1863,7 +1916,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(testPayload)
         });
-        showToast('已發送測試資料！請查看你的 Google Sheet 是否新增了一筆「測試班級」紀錄。', 'success');
+        showToast('已發送測試資料！請查看你的 Google Sheet 是否自動新增了「測試分頁」與紀錄。', 'success');
       } catch (e) {
         showToast('連線測試失敗，請確認部署權限是否設為「所有人 (Anyone)」。', 'error');
       }
