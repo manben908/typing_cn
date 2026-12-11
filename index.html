@@ -87,7 +87,7 @@
             <h1 class="text-base sm:text-xl font-bold text-slate-800 tracking-tight">速成輸入法與輔助字型練習測驗平台</h1>
             <span class="hidden md:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">圖片出題版</span>
           </div>
-          <p class="text-xs text-slate-500 hidden sm:block">輔助字形圖片出題 · 左輸入右題目雙欄介面 · Google Sheet 自動收卷</p>
+          <p class="text-xs text-slate-500 hidden sm:block">輔助字形圖片出題 · 左輸入右題目雙欄介面 · 自選繳交至 Google Sheet</p>
         </div>
       </div>
 
@@ -135,7 +135,7 @@
         <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold text-slate-800">第一步：填寫學生資料與選擇練習／測驗項目</h2>
-            <p class="text-sm text-slate-500 mt-1">請先輸入班級與學號，完成後系統將自動記錄時間、準確字數與錯題分析，並同步成績。</p>
+            <p class="text-sm text-slate-500 mt-1">請先輸入班級與學號，完成後系統將記錄時間、準確字數與錯題分析，並可自行選擇是否繳交成績。</p>
           </div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start">
             ✓ 217 張速成輔助字形圖片題庫
@@ -354,7 +354,7 @@
 
         <div class="flex items-center gap-2">
           <button onclick="finishSession(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-xs">
-            提早交卷
+            結束並查看成績
           </button>
         </div>
       </div>
@@ -450,7 +450,7 @@
 
         <div class="flex items-center gap-2">
           <button onclick="finishSession(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition shadow-xs">
-            提早交卷
+            結束並查看成績
           </button>
         </div>
       </div>
@@ -500,7 +500,7 @@
 
           <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
             <span>支援中文組字 (IME) 防誤判保護</span>
-            <span>打完所有文字將自動交卷</span>
+            <span>打完所有文字將自動結算</span>
           </div>
         </div>
 
@@ -531,7 +531,7 @@
       </div>
     </section>
 
-    <!-- ==================== 畫面 3：成績結算與 Google Sheet 同步 ==================== -->
+    <!-- ==================== 畫面 3：成績結算與選擇繳交至 Google Sheet ==================== -->
     <section id="resultScreen" class="hidden space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl mx-auto">
         <div class="text-center border-b border-slate-100 pb-6 mb-6">
@@ -593,18 +593,34 @@
           </div>
         </div>
 
-        <!-- Google Sheet 自動同步狀態列 -->
-        <div id="syncStatusBox" class="p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 border-slate-200">
-          <div class="flex items-center gap-3">
-            <span id="syncIcon" class="text-2xl">☁️</span>
-            <div>
-              <div id="syncTitle" class="font-bold text-sm text-slate-800">正在同步成績至 Google Sheet...</div>
-              <div id="syncDesc" class="text-xs text-slate-500">請稍候，系統正將你的班級、學號與成績傳送給老師</div>
+        <!-- 繳交結果選擇區（讓學生自行決定是否上傳至 Google Sheet） -->
+        <div id="syncStatusBox" class="p-5 rounded-2xl border mb-6 flex flex-col gap-4 bg-indigo-50/70 border-indigo-200">
+          <div class="flex items-start sm:items-center gap-3">
+            <span id="syncIcon" class="text-2xl mt-0.5 sm:mt-0">📤</span>
+            <div class="flex-1">
+              <div id="syncTitle" class="font-bold text-sm sm:text-base text-slate-800">是否將本次結果繳交給老師？</div>
+              <div id="syncDesc" class="text-xs text-slate-600 mt-0.5">如為日常自我練習，可選擇「不上傳」以免老師收到過多紀錄；若需交功課或測驗請按「繳交結果」。</div>
             </div>
           </div>
-          <button id="retrySyncBtn" onclick="retryGoogleSheetSync()" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
-            重新同步
-          </button>
+
+          <!-- 選擇按鈕列 -->
+          <div id="syncChoiceButtons" class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-2 border-t border-indigo-200/70">
+            <button type="button" onclick="skipGoogleSheetSync()"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold transition">
+              🚫 不上傳（僅留本機紀錄）
+            </button>
+            <button type="button" onclick="submitResultToGoogleSheet()"
+              class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              📤 繳交結果給老師
+            </button>
+          </div>
+
+          <!-- 狀態後操作按鈕（重試 / 改為繳交） -->
+          <div id="syncPostActionRow" class="hidden flex justify-end gap-2 pt-2 border-t border-slate-200/80">
+            <button id="retrySyncBtn" onclick="submitResultToGoogleSheet()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              📤 繳交結果給老師
+            </button>
+          </div>
         </div>
 
         <!-- 底部返回按鈕 -->
@@ -645,7 +661,7 @@
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
           <h3 class="text-lg font-bold text-slate-800">⚙️ 老師設定 / 成績紀錄與 Google Sheet 同步</h3>
-          <p class="text-xs text-slate-500">設定完成後，學生交卷便會自動把成績寫入你的 Google 試算表</p>
+          <p class="text-xs text-slate-500">設定完成後，學生於結算畫面點擊「繳交結果給老師」便會將成績寫入你的 Google 試算表</p>
         </div>
         <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">
           ✕
@@ -672,7 +688,7 @@
           <!-- 學生專用連結產生區 -->
           <div id="shareLinkBox" class="hidden pt-3 border-t border-indigo-200/80 space-y-1.5">
             <div class="text-xs font-bold text-indigo-900">
-              ✨ 學生專用連結（將此連結發給學生，學生打開後無需任何設定，交卷即自動寫入你的 Google Sheet）：
+              ✨ 學生專用連結（將此連結發給學生，學生完成後可自行選擇「繳交結果」寫入你的 Google Sheet）：
             </div>
             <div class="flex gap-2">
               <input type="text" id="studentShareUrlInput" readonly
@@ -709,7 +725,7 @@
                   <th class="p-2.5">準確字數</th>
                   <th class="p-2.5">準確率</th>
                   <th class="p-2.5">速度</th>
-                  <th class="p-2.5">同步狀態</th>
+                  <th class="p-2.5">上傳狀態</th>
                 </tr>
               </thead>
               <tbody id="localRecordsTableBody" class="divide-y divide-slate-100">
@@ -1246,7 +1262,6 @@
         radicalDeckQueue.length > 1 &&
         radicalDeckQueue[radicalDeckQueue.length - 1].id === currentRadicalItem.id
       ) {
-        // 避免新洗牌後最後一個（即 pop 出的第一個）與上一題重複
         const swapIdx = 0;
         [radicalDeckQueue[swapIdx], radicalDeckQueue[radicalDeckQueue.length - 1]] =
           [radicalDeckQueue[radicalDeckQueue.length - 1], radicalDeckQueue[swapIdx]];
@@ -1397,7 +1412,6 @@
         legend.classList.toggle('hidden', !useColor);
       }
 
-      // 實體鍵盤三行微向右縮排
       const rowOffsets = ['', 'pl-7', 'pl-16'];
 
       container.innerHTML = QWERTY_ROWS.map((rowKeys, rowIndex) => {
@@ -1460,7 +1474,6 @@
       notice.textContent = '⏳ 輸入首字後自動開始計時';
       notice.className = 'text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg';
 
-      // 僅在「文章打字練習」（或錯題重溫）且勾選顯示提示時開啟拆碼提示
       const showHint = (currentMode === 'practice' || isWeaknessDrillMode) && document.getElementById('showCodeHintCheckbox').checked;
       const hintBar = document.getElementById('suchengHintBar');
       if (showHint) {
@@ -1540,7 +1553,7 @@
           return `
             <span class="inline-flex flex-col items-center px-1 py-0.5 ${boxClass}">
               <span class="text-xl sm:text-2xl leading-none">${escapeHtml(char)}</span>
-              <span class="text-[10px] leading-tight mt-1 font-medium ${codeStr ? 'text-indigo-600' : 'text-transparent select-none'}">${codeStr || '　'}</span>
+              <span class="text-[10px] leading-tight mt-1 font-medium ${codeStr ? 'text-indigo-600' : 'text-transparent select-none'}">${codeStr || ' '}</span>
             </span>
           `;
         } else {
@@ -1580,7 +1593,6 @@
       const cpm = Math.round((typCorrectCount / elapsedSec) * 60);
       document.getElementById('typCpmDisplay').textContent = isTimerRunning ? cpm : 0;
 
-      // 更新頂部提示列的當前字拆碼
       const nextChar = targetChars[typedChars.length];
       if (nextChar) {
         document.getElementById('hintCurrentChar').textContent = nextChar;
@@ -1593,7 +1605,7 @@
       }
     }
 
-    // ==================== 成績結算、弱點分析與 Google Sheet 同步 ====================
+    // ==================== 成績結算、弱點分析與自選 Google Sheet 同步 ====================
     function finishSession(isManualEarly) {
       if (!isSessionActive) return;
       isSessionActive = false;
@@ -1657,8 +1669,9 @@
         synced: false
       };
 
+      // 先儲存至本機紀錄，但不自動上傳，改為顯示選擇提示
       saveRecordLocally(latestResultPayload);
-      syncToGoogleSheet(latestResultPayload);
+      prepareSyncChoiceUI();
     }
 
     function renderWeaknessAnalysis() {
@@ -1726,29 +1739,75 @@
       }
     }
 
-    // ==================== Google Sheet 自動同步與本機備份 ====================
-    async function syncToGoogleSheet(payload) {
+    // ==================== 繳交選擇與 Google Sheet 同步控制 ====================
+    function prepareSyncChoiceUI() {
       const sheetUrl = localStorage.getItem('sucheng_google_sheet_url') || '';
       const box = document.getElementById('syncStatusBox');
       const icon = document.getElementById('syncIcon');
       const title = document.getElementById('syncTitle');
       const desc = document.getElementById('syncDesc');
-      const retryBtn = document.getElementById('retrySyncBtn');
+      const choiceBtns = document.getElementById('syncChoiceButtons');
+      const postActionRow = document.getElementById('syncPostActionRow');
 
       if (!sheetUrl) {
-        box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-amber-50 border-amber-200';
+        box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-amber-50 border-amber-200';
         icon.textContent = '💾';
         title.textContent = '已保存至本機成績紀錄（尚未連結 Google Sheet）';
-        desc.textContent = '老師可點擊右上角「老師設定 / 成績紀錄」貼上 Google Apps Script 網址啟用雲端收卷。';
-        retryBtn.classList.add('hidden');
+        desc.textContent = '目前未設定老師的 Google Sheet 網址，紀錄僅儲存於本機瀏覽器中。';
+        choiceBtns.classList.add('hidden');
+        postActionRow.classList.add('hidden');
         return;
       }
 
-      box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-indigo-50 border-indigo-200';
+      box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-4 bg-indigo-50/70 border-indigo-200';
+      icon.textContent = '📤';
+      title.textContent = '是否將本次結果繳交給老師？';
+      desc.textContent = '如為日常自我練習，可選擇「不上傳」以免老師收到過多紀錄；若需交功課或測驗請按「繳交結果」。';
+      choiceBtns.classList.remove('hidden');
+      postActionRow.classList.add('hidden');
+    }
+
+    function skipGoogleSheetSync() {
+      const box = document.getElementById('syncStatusBox');
+      const icon = document.getElementById('syncIcon');
+      const title = document.getElementById('syncTitle');
+      const desc = document.getElementById('syncDesc');
+      const choiceBtns = document.getElementById('syncChoiceButtons');
+      const postActionRow = document.getElementById('syncPostActionRow');
+      const retryBtn = document.getElementById('retrySyncBtn');
+
+      box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-slate-100 border-slate-300';
+      icon.textContent = '💾';
+      title.textContent = '已選擇不上傳（成績僅保存於本機）';
+      desc.textContent = '本次紀錄不會傳送至老師的 Google Sheet。若改變主意，仍可點擊下方按鈕補交。';
+      choiceBtns.classList.add('hidden');
+      postActionRow.classList.remove('hidden');
+      retryBtn.textContent = '📤 改為繳交結果給老師';
+      showToast('已選擇不上傳，紀錄僅保留於本機。', 'info');
+    }
+
+    async function submitResultToGoogleSheet() {
+      if (!latestResultPayload) return;
+      const sheetUrl = localStorage.getItem('sucheng_google_sheet_url') || '';
+      const box = document.getElementById('syncStatusBox');
+      const icon = document.getElementById('syncIcon');
+      const title = document.getElementById('syncTitle');
+      const desc = document.getElementById('syncDesc');
+      const choiceBtns = document.getElementById('syncChoiceButtons');
+      const postActionRow = document.getElementById('syncPostActionRow');
+      const retryBtn = document.getElementById('retrySyncBtn');
+
+      if (!sheetUrl) {
+        showToast('尚未設定 Google Sheet 網址，無法上傳！', 'error');
+        return;
+      }
+
+      choiceBtns.classList.add('hidden');
+      postActionRow.classList.add('hidden');
+      box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-indigo-50 border-indigo-200';
       icon.textContent = '⏳';
-      title.textContent = '同步中... 正在將成績寫入 Google Sheet';
-      desc.textContent = '請稍候，正在傳送你的班級、學號與測驗成績...';
-      retryBtn.classList.add('hidden');
+      title.textContent = '正在繳交結果... 寫入 Google Sheet 中';
+      desc.textContent = '請稍候，正在傳送你的班級、學號與成績給老師...';
 
       try {
         await fetch(sheetUrl, {
@@ -1757,28 +1816,24 @@
           headers: {
             'Content-Type': 'text/plain;charset=utf-8',
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(latestResultPayload)
         });
 
+        latestResultPayload.synced = true;
         markLatestRecordSynced();
-        box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-emerald-50 border-emerald-200';
+        box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-emerald-50 border-emerald-200';
         icon.textContent = '✅';
-        title.textContent = '同步成功！成績已自動寫入老師的 Google Sheet';
-        desc.textContent = `已傳送：${payload.className} (${payload.studentId}) · 準確 ${payload.accurateChars} · 速度 ${payload.cpm}/分`;
-        showToast('成績已同步至 Google Sheet！', 'success');
+        title.textContent = '繳交成功！成績已傳送至老師的 Google Sheet';
+        desc.textContent = `已傳送：${latestResultPayload.className} (${latestResultPayload.studentId}) · 準確 ${latestResultPayload.accurateChars} · 速度 ${latestResultPayload.cpm}/分`;
+        showToast('已成功繳交結果給老師！', 'success');
       } catch (err) {
         console.error('Google Sheet Sync Error:', err);
-        box.className = 'p-4 rounded-2xl border mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 bg-rose-50 border-rose-200';
+        box.className = 'p-5 rounded-2xl border mb-6 flex flex-col gap-3 bg-rose-50 border-rose-200';
         icon.textContent = '⚠️';
-        title.textContent = '同步失敗（成績已安全保存於本機）';
-        desc.textContent = '請檢查網路連線或確認 Google Apps Script 網址是否正確。';
-        retryBtn.classList.remove('hidden');
-      }
-    }
-
-    function retryGoogleSheetSync() {
-      if (latestResultPayload) {
-        syncToGoogleSheet(latestResultPayload);
+        title.textContent = '繳交失敗（成績已安全保存於本機）';
+        desc.textContent = '請檢查網路連線或確認 Google Apps Script 網址是否正確，然後重試。';
+        postActionRow.classList.remove('hidden');
+        retryBtn.textContent = '🔄 重新繳交';
       }
     }
 
@@ -1850,8 +1905,8 @@
           <td class="p-2.5 font-bold text-indigo-600">${r.cpm} 字/分</td>
           <td class="p-2.5">
             ${r.synced
-              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">已同步</span>'
-              : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">僅本機</span>'}
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">已繳交</span>'
+              : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">未上傳</span>'}
           </td>
         </tr>
       `).join('');
@@ -1864,7 +1919,7 @@
         return;
       }
 
-      const headers = ['時間', '班級', '學號', '模式', '限時', '實際用時', '準確字數', '總字數', '準確率', '速度(字/分)', '雲端同步'];
+      const headers = ['時間', '班級', '學號', '模式', '限時', '實際用時', '準確字數', '總字數', '準確率', '速度(字/分)', '已繳交雲端'];
       const rows = records.map(r => [
         r.timestamp, r.className, r.studentId, r.mode, r.timeLimit, r.timeUsed,
         r.accurateChars, r.totalChars, r.accuracy, r.cpm, r.synced ? '是' : '否'
