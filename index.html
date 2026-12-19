@@ -115,6 +115,9 @@
       pointer-events: none;
       user-select: none;
     }
+    .motto-bg-item-yellow {
+      opacity: 0.68;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1255,12 +1258,7 @@
       const grid = document.getElementById('mottoBgGrid');
       if (!grid) return;
 
-      const mottoImages = [
-        '友愛勤勞/友.png',
-        '友愛勤勞/愛.png',
-        '友愛勤勞/勤.png',
-        '友愛勤勞/勞.png'
-      ];
+      const mottoChars = ['友', '愛', '勤', '勞'];
 
       const vw = Math.max(window.innerWidth || 1440, 800);
       const vh = Math.max(window.innerHeight || 900, 600);
@@ -1284,13 +1282,15 @@
         for (let c = 0; c < colCount; c++) {
           let imgIdx;
           do {
-            imgIdx = Math.floor(Math.random() * mottoImages.length);
+            imgIdx = Math.floor(Math.random() * mottoChars.length);
           } while (imgIdx === lastImgIdx);
           lastImgIdx = imgIdx;
 
+          const ch = mottoChars[imgIdx];
           const img = document.createElement('img');
-          img.src = mottoImages[imgIdx];
+          img.src = `友愛勤勞/${ch}.png`;
           img.alt = '';
+          img.dataset.mottoChar = ch;
           img.className = 'motto-bg-item';
           row.appendChild(img);
         }
@@ -1299,6 +1299,121 @@
 
       grid.innerHTML = '';
       grid.appendChild(frag);
+      applySideYellowMottoHighlights();
+    }
+
+    // 在畫面左右兩側（不被中央板面遮蓋處）隨機將四個「友、愛、勤、勞」改為淺黃色
+    function applySideYellowMottoHighlights() {
+      const grid = document.getElementById('mottoBgGrid');
+      if (!grid) return;
+      const allItems = Array.from(grid.querySelectorAll('.motto-bg-item'));
+      if (allItems.length === 0) return;
+
+      // 先全部重設為淺藍色
+      allItems.forEach((img) => {
+        if (img.classList.contains('motto-bg-item-yellow')) {
+          img.classList.remove('motto-bg-item-yellow');
+          const ch = img.dataset.mottoChar || '友';
+          img.src = `友愛勤勞/${ch}.png`;
+        }
+      });
+
+      const vw = window.innerWidth || 1440;
+      const vh = window.innerHeight || 900;
+
+      // 取得目前顯示中的中央板面範圍，確保淺黃四字只出現在左右兩側可見區
+      const visibleSection = ['setupScreen', 'radicalPracticeScreen', 'typingScreen', 'resultScreen']
+        .map((id) => document.getElementById(id))
+        .find((el) => el && !el.classList.contains('hidden'));
+
+      let leftLimit = Math.max(88, (vw - 1280) / 2);
+      let rightStart = Math.min(vw - 88, (vw + 1280) / 2);
+      if (visibleSection && typeof visibleSection.getBoundingClientRect === 'function') {
+        const sRect = visibleSection.getBoundingClientRect();
+        if (sRect.width > 0) {
+          // 優先避開寬度較大的中央打字板面（1280px）與目前面板
+          const outerLeft = Math.min(sRect.left, Math.max(0, (vw - 1280) / 2));
+          const outerRight = Math.max(sRect.right, Math.min(vw, (vw + 1280) / 2));
+          if (outerLeft >= 62 && vw - outerRight >= 62) {
+            leftLimit = outerLeft;
+            rightStart = outerRight;
+          } else if (sRect.left >= 62 && vw - sRect.right >= 62) {
+            leftLimit = sRect.left;
+            rightStart = sRect.right;
+          } else {
+            leftLimit = Math.max(76, vw * 0.14);
+            rightStart = Math.min(vw - 76, vw * 0.86);
+          }
+        }
+      }
+
+      const topSafe = 72;
+      const bottomSafe = vh - 12;
+
+      const collectSideCandidates = (strictMargin) => {
+        const leftList = [];
+        const rightList = [];
+        allItems.forEach((img) => {
+          if (typeof img.getBoundingClientRect !== 'function') return;
+          const r = img.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          const cx = (r.left + r.right) / 2;
+          const cy = (r.top + r.bottom) / 2;
+          if (strictMargin) {
+            if (r.top < topSafe || r.bottom > bottomSafe) return;
+            if (r.left >= 4 && r.right <= leftLimit + 6) {
+              leftList.push({ img, cx, cy });
+            } else if (r.left >= rightStart - 6 && r.right <= vw - 4) {
+              rightList.push({ img, cx, cy });
+            }
+          } else {
+            if (cy < topSafe || cy > bottomSafe) return;
+            if (cx >= 8 && cx <= leftLimit + 20) {
+              leftList.push({ img, cx, cy });
+            } else if (cx >= rightStart - 20 && cx <= vw - 8) {
+              rightList.push({ img, cx, cy });
+            }
+          }
+        });
+        return { leftList, rightList };
+      };
+
+      let { leftList, rightList } = collectSideCandidates(true);
+      if (leftList.length < 2 || rightList.length < 2) {
+        const relaxed = collectSideCandidates(false);
+        if (leftList.length < 2) leftList = relaxed.leftList;
+        if (rightList.length < 2) rightList = relaxed.rightList;
+      }
+
+      // 將「友、愛、勤、勞」隨機洗牌，左右兩側各分配 2 個淺黃色字
+      const chars = shuffleArray(['友', '愛', '勤', '勞']);
+      const assignments = [
+        { char: chars[0], pool: leftList },
+        { char: chars[1], pool: leftList },
+        { char: chars[2], pool: rightList },
+        { char: chars[3], pool: rightList }
+      ];
+
+      const picked = [];
+      assignments.forEach(({ char, pool }) => {
+        if (!pool || pool.length === 0) return;
+        const available = pool.filter((cand) => !picked.some((p) => p.img === cand.img));
+        if (available.length === 0) return;
+
+        // 盡量與已選中的同側淺黃字保持垂直距離（>= 90px），並優先選原本就是該字的格位
+        const spaced = available.filter((cand) =>
+          picked.every((p) => Math.hypot(p.cx - cand.cx, p.cy - cand.cy) >= 90)
+        );
+        const searchPool = spaced.length > 0 ? spaced : available;
+        const exactCharPool = searchPool.filter((cand) => cand.img.dataset.mottoChar === char);
+        const finalPool = exactCharPool.length > 0 ? exactCharPool : searchPool;
+        const chosen = finalPool[Math.floor(Math.random() * finalPool.length)];
+
+        chosen.img.dataset.mottoChar = char;
+        chosen.img.src = `友愛勤勞/${char}_黃.png`;
+        chosen.img.classList.add('motto-bg-item-yellow');
+        picked.push(chosen);
+      });
     }
 
     // ==================== 音效與視覺同步工具 ====================
@@ -1513,6 +1628,9 @@
         startRadicalPractice(className, studentId, studentName, useWeaknessOnly);
       } else {
         startArticleTyping(className, studentId, studentName);
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(applySideYellowMottoHighlights);
       }
     }
 
@@ -2131,6 +2249,9 @@
         activePassageText = customTextSource;
       } else {
         handlePresetChange();
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(applySideYellowMottoHighlights);
       }
     }
 
