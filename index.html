@@ -79,12 +79,52 @@
       user-select: none !important;
       -webkit-touch-callout: none !important;
     }
+    /* 全版面斜向「友愛勤勞」淺藍浮水印背景 */
+    #mottoBgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+    #mottoBgGrid {
+      position: absolute;
+      top: -45%;
+      left: -45%;
+      width: 190%;
+      height: 190%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      transform: rotate(-22deg);
+      transform-origin: center center;
+    }
+    .motto-bg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 32px;
+      white-space: nowrap;
+    }
+    .motto-bg-item {
+      object-fit: contain;
+      flex-shrink: 0;
+      pointer-events: none;
+      user-select: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- 全版面斜向「友愛勤勞」淺藍字體背景層 -->
+  <div id="mottoBgLayer" aria-hidden="true">
+    <div id="mottoBgGrid"></div>
+  </div>
+
   <!-- ==================== 頂部導覽列 ==================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <header class="bg-white/90 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-30 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- 品牌與標題 -->
       <div class="flex items-center gap-3">
@@ -136,11 +176,11 @@
   <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== 主內容區塊 ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- ==================== 畫面 1：首頁設定區 ==================== -->
     <section id="setupScreen" class="max-w-5xl mx-auto space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+      <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
         <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold text-slate-800">第一步：填寫學生資料與選擇練習／測驗項目</h2>
@@ -390,7 +430,7 @@
     <!-- ==================== 畫面 2A：輔助字型字根練習區（圖片出題） ==================== -->
     <section id="radicalPracticeScreen" class="hidden max-w-5xl mx-auto space-y-5">
       <!-- 頂部固定狀態列 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20">
+      <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20">
         <div class="flex items-center gap-2.5">
           <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm" id="radStudentBadge">1A - 01</span>
           <span class="text-sm font-bold text-slate-700" id="radSessionTitle">輔助字型圖片練習</span>
@@ -419,7 +459,7 @@
       </div>
 
       <!-- 題目互動主卡片 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 text-center space-y-5">
+      <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 text-center space-y-5">
         <!-- 控制與分類標籤列 -->
         <div class="flex flex-wrap items-center justify-between gap-3 max-w-4xl mx-auto border-b border-slate-100 pb-3">
           <div class="flex items-center gap-2">
@@ -483,7 +523,7 @@
     <!-- ==================== 畫面 2B：左右雙欄打字介面（文章打字練習 / 正式打字測驗） ==================== -->
     <section id="typingScreen" class="hidden space-y-4">
       <!-- 頂部固定狀態列 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20">
+      <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20">
         <div class="flex items-center gap-2.5">
           <span class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-sm" id="typStudentBadge">1A - 01</span>
           <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm" id="typModeBadge">文章打字練習</span>
@@ -530,7 +570,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
 
         <!-- 左欄：學生文字輸入區 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <label for="typingInputBox" class="text-base font-bold text-slate-800 flex items-center gap-2">
@@ -566,7 +606,7 @@
         </div>
 
         <!-- 右欄：測驗範文題目區 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col space-y-3">
+        <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="text-base font-bold text-slate-800 flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">右</span>
@@ -594,7 +634,7 @@
 
     <!-- ==================== 畫面 3：成績結算與 Google Sheet 同步 ==================== -->
     <section id="resultScreen" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl mx-auto">
+      <div class="bg-white/92 backdrop-blur-[1px] rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl mx-auto">
         <div class="text-center border-b border-slate-100 pb-6 mb-6">
           <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
             🎉
@@ -1200,7 +1240,63 @@
       renderLocalRecordsTable();
       setupTypingListeners();
       setupAntiCheatProtection();
+      renderMottoBackground();
     });
+
+    // ==================== 斜向隨機「友愛勤勞」淺藍背景渲染 ====================
+    function renderMottoBackground() {
+      const grid = document.getElementById('mottoBgGrid');
+      if (!grid) return;
+
+      const mottoImages = [
+        '友愛勤勞/友.png',
+        '友愛勤勞/愛.png',
+        '友愛勤勞/勤.png',
+        '友愛勤勞/勞.png'
+      ];
+      // 大、中、小三種字體尺寸與柔和透明度
+      const sizePresets = [
+        { px: 112, opacity: 0.26 }, // 大
+        { px: 76, opacity: 0.32 },  // 中
+        { px: 48, opacity: 0.38 }   // 小
+      ];
+
+      const rowCount = 16;
+      const colCount = 18;
+      const frag = document.createDocumentFragment();
+
+      for (let r = 0; r < rowCount; r++) {
+        const row = document.createElement('div');
+        row.className = 'motto-bg-row';
+        row.style.paddingLeft = `${(r % 3) * 48}px`;
+
+        let lastImgIdx = -1;
+        for (let c = 0; c < colCount; c++) {
+          let imgIdx;
+          do {
+            imgIdx = Math.floor(Math.random() * mottoImages.length);
+          } while (imgIdx === lastImgIdx);
+          lastImgIdx = imgIdx;
+
+          const size = sizePresets[Math.floor(Math.random() * sizePresets.length)];
+          const jitterY = Math.floor(Math.random() * 21) - 10;
+
+          const img = document.createElement('img');
+          img.src = mottoImages[imgIdx];
+          img.alt = '';
+          img.className = 'motto-bg-item';
+          img.style.width = `${size.px}px`;
+          img.style.height = `${size.px}px`;
+          img.style.opacity = String(size.opacity);
+          img.style.transform = `translateY(${jitterY}px)`;
+          row.appendChild(img);
+        }
+        frag.appendChild(row);
+      }
+
+      grid.innerHTML = '';
+      grid.appendChild(frag);
+    }
 
     // ==================== 音效與視覺同步工具 ====================
     function syncVisualToggles(checked) {
