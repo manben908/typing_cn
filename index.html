@@ -147,7 +147,7 @@
             <p class="text-sm text-slate-500 mt-1">請先輸入班級與學號，完成後系統將自動記錄時間、準確字數與錯題分析，並同步成績。</p>
           </div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start">
-            ✓ 217 張速成輔助字形圖片題庫
+            ✓ 96 張速成輔助字形圖片題庫（含難字鍵 X）
           </span>
         </div>
 
@@ -227,7 +227,7 @@
               </div>
               <h3 class="font-bold text-slate-800 text-base mb-1">輔助字型字根練習</h3>
               <p class="text-xs text-slate-600 leading-relaxed">
-                以圖庫中 24 個基本字根共 217 張輔助字形圖片隨機出題，看圖按對應鍵盤進行反應訓練，並支援錯題重溫。
+                以圖庫中 25 個字碼（含難字鍵 X）共 96 張輔助字形圖片隨機出題，看圖按對應鍵盤進行反應訓練，並支援錯題重溫。
               </p>
             </div>
 
@@ -370,7 +370,7 @@
           <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
             <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
               <input type="checkbox" id="globalColorGroupToggle" checked onchange="syncVisualToggles(this.checked)" class="rounded text-indigo-600 w-4 h-4" />
-              <span>四大分類色彩提示</span>
+              <span>分類色彩提示</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
               <input type="checkbox" id="globalSoundToggle" checked onchange="syncSoundToggles(this.checked)" class="rounded text-indigo-600 w-4 h-4" />
@@ -438,7 +438,7 @@
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="radColorGroupToggle" checked onchange="syncVisualToggles(this.checked)" class="rounded text-indigo-600" />
-              <span>四大分類色彩</span>
+              <span>分類色彩</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="radSoundToggle" checked onchange="syncSoundToggles(this.checked)" class="rounded text-indigo-600" />
@@ -462,12 +462,13 @@
           <span class="text-slate-400">請觀察上方輔助字形圖片，按實體鍵盤對應的英文鍵（A - Y），或點擊下方虛擬鍵盤</span>
         </div>
 
-        <!-- 四大分類圖例 -->
+        <!-- 字碼分類圖例 -->
         <div id="groupColorLegend" class="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600">
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-400"></span>哲理類 (日A 月B 金C 木D 水E 火F 土G)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-200 border border-sky-400"></span>筆畫類 (竹H 戈I 十J 大K 中L 一M 弓N)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-400"></span>人體類 (人O 心P 手Q 口R)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-200 border border-purple-400"></span>字形類 (尸S 廿T 山U 女V 田W 卜Y)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-200 border border-purple-400"></span>哲理類 (日A 月B 金C 木D 水E 火F 土G)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-200 border border-orange-400"></span>筆劃類 (竹H 戈I 十J 大K 中L 一M 弓N)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-lime-200 border border-lime-400"></span>人體類 (人O 心P 手Q 口R)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-200 border border-sky-400"></span>字形類 (尸S 廿T 山U 女V 田W 卜Y)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-stone-300 border border-stone-500"></span>難字 (難X)</span>
         </div>
 
         <!-- 標準 QWERTY 三行錯位虛擬鍵盤 -->
@@ -694,8 +695,8 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <h3 class="text-lg font-bold text-slate-800">📖 倉頡 / 速成 24 字根與輔助字型圖片對照表（依實體鍵盤三行排列）</h3>
-          <p class="text-xs text-slate-500">顯示題庫內全部 217 張輔助字形圖片（難 X 與重 Z 為特殊鍵，無輔助字形）</p>
+          <h3 class="text-lg font-bold text-slate-800">📖 倉頡 / 速成 25 字碼與輔助字型圖片對照表（依實體鍵盤三行排列）</h3>
+          <p class="text-xs text-slate-500">顯示題庫內全部 96 張輔助字形圖片（含難字鍵 X；重 Z 為特殊鍵，無輔助字形）</p>
         </div>
         <button onclick="closeReferenceModal()" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-700 font-bold">
           ✕
@@ -868,42 +869,42 @@
       ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
     ];
 
-    // 對應 typing 資料夾內 24 個基本字根圖片（共 217 張）與特殊鍵
+    // 對應 typing 資料夾內 25 個字碼圖片（含難字 X，共 96 張）與特殊鍵 Z
     const CANGJIE_RADICALS = [
       // 第一行（10鍵）：Q W E R T Y U I O P
-      { key: 'Q', root: '手', group: '人體類', count: 10, hint: '常見例字：拿、打、找、把、看、毛' },
-      { key: 'W', root: '田', group: '字形類', count: 4, hint: '常見例字：男、思、國、園、母、每' },
-      { key: 'E', root: '水', group: '哲理類', count: 10, hint: '常見例字：永、河、海、求、友、取' },
+      { key: 'Q', root: '手', group: '人體類', count: 4, hint: '常見例字：打、找、把、看、毛' },
+      { key: 'W', root: '田', group: '字形類', count: 2, hint: '常見例字：國、園、母、每' },
+      { key: 'E', root: '水', group: '哲理類', count: 3, hint: '常見例字：河、海、友、取、求' },
       { key: 'R', root: '口', group: '人體類', count: 1, hint: '常見例字：吃、喝、唱、品' },
-      { key: 'T', root: '廿', group: '字形類', count: 16, hint: '常見例字：世、花、草、開、共、曲' },
-      { key: 'Y', root: '卜', group: '字形類', count: 10, hint: '常見例字：外、說、道、遠、京、高' },
-      { key: 'U', root: '山', group: '字形類', count: 6, hint: '常見例字：島、岸、出、凶、逆' },
-      { key: 'I', root: '戈', group: '筆畫類', count: 5, hint: '常見例字：戰、成、店、府、私、公' },
-      { key: 'O', root: '人', group: '人體類', count: 14, hint: '常見例字：你、他、內、全、八、文' },
-      { key: 'P', root: '心', group: '人體類', count: 18, hint: '常見例字：思、快、情、化、北、勻' },
+      { key: 'T', root: '廿', group: '字形類', count: 6, hint: '常見例字：花、草、開、共、曲' },
+      { key: 'Y', root: '卜', group: '字形類', count: 4, hint: '常見例字：外、京、高、道、遠' },
+      { key: 'U', root: '山', group: '字形類', count: 3, hint: '常見例字：出、凶、逆、屯' },
+      { key: 'I', root: '戈', group: '筆劃類', count: 3, hint: '常見例字：店、府、廣、私、公' },
+      { key: 'O', root: '人', group: '人體類', count: 5, hint: '常見例字：你、他、內、全、久' },
+      { key: 'P', root: '心', group: '人體類', count: 6, hint: '常見例字：快、情、恭、化、北、勻' },
 
       // 第二行（9鍵）：A S D F G H J K L
-      { key: 'A', root: '日', group: '哲理類', count: 4, hint: '常見例字：明、時、書、最、巴' },
-      { key: 'S', root: '尸', group: '字形類', count: 12, hint: '常見例字：屋、房、區、司、耳、長' },
-      { key: 'D', root: '木', group: '哲理類', count: 8, hint: '常見例字：林、校、村、寸、才、力' },
-      { key: 'F', root: '火', group: '哲理類', count: 11, hint: '常見例字：炎、熱、照、小、常、光' },
-      { key: 'G', root: '土', group: '哲理類', count: 4, hint: '常見例字：地、場、吉、志、聲' },
-      { key: 'H', root: '竹', group: '筆畫類', count: 7, hint: '常見例字：笑、筆、第、行、形、反' },
-      { key: 'J', root: '十', group: '筆畫類', count: 4, hint: '常見例字：千、古、家、安、字' },
-      { key: 'K', root: '大', group: '筆畫類', count: 7, hint: '常見例字：太、天、犬、交、病、痛' },
-      { key: 'L', root: '中', group: '筆畫類', count: 7, hint: '常見例字：忠、串、引、尹、衫、補' },
+      { key: 'A', root: '日', group: '哲理類', count: 2, hint: '常見例字：書、冒、最、巴' },
+      { key: 'S', root: '尸', group: '字形類', count: 4, hint: '常見例字：區、醫、司、耳、長' },
+      { key: 'D', root: '木', group: '哲理類', count: 2, hint: '常見例字：村、寸、才、力' },
+      { key: 'F', root: '火', group: '哲理類', count: 3, hint: '常見例字：熱、照、常、光、小' },
+      { key: 'G', root: '土', group: '哲理類', count: 2, hint: '常見例字：地、場、吉、志、聲' },
+      { key: 'H', root: '竹', group: '筆劃類', count: 2, hint: '常見例字：反、后、千、行' },
+      { key: 'J', root: '十', group: '筆劃類', count: 1, hint: '常見例字：家、安、字、寶' },
+      { key: 'K', root: '大', group: '筆劃類', count: 4, hint: '常見例字：有、狗、父、交、病' },
+      { key: 'L', root: '中', group: '筆劃類', count: 4, hint: '常見例字：引、師、書、衫、補' },
 
       // 第三行（7鍵）：Z X C V B N M
       { key: 'Z', root: '重', group: '特殊鍵', count: 0, hint: '特殊重碼鍵（無輔助字形圖片）', isSpecial: true },
-      { key: 'X', root: '難', group: '特殊鍵', count: 0, hint: '特殊難字鍵（無輔助字形圖片）', isSpecial: true },
-      { key: 'C', root: '金', group: '哲理類', count: 8, hint: '常見例字：銀、鐵、前、曾、八、兒' },
-      { key: 'V', root: '女', group: '字形類', count: 11, hint: '常見例字：好、媽、巡、順、比、氏' },
-      { key: 'B', root: '月', group: '哲理類', count: 21, hint: '常見例字：明、朋、同、軍、夕、爪' },
-      { key: 'N', root: '弓', group: '筆畫類', count: 12, hint: '常見例字：張、引、也、乙、了、子' },
-      { key: 'M', root: '一', group: '筆畫類', count: 7, hint: '常見例字：三、王、原、工、丁' },
+      { key: 'X', root: '難', group: '難字', count: 12, hint: '常見例字：齊、龜、臼、姊、肅、兼、慶、身' },
+      { key: 'C', root: '金', group: '哲理類', count: 3, hint: '常見例字：前、曾、八、兒、四' },
+      { key: 'V', root: '女', group: '字形類', count: 5, hint: '常見例字：巡、順、比、氏、衣' },
+      { key: 'B', root: '月', group: '哲理類', count: 4, hint: '常見例字：同、周、軍、夕、采、愛' },
+      { key: 'N', root: '弓', group: '筆劃類', count: 7, hint: '常見例字：了、予、夕、乙、也、久' },
+      { key: 'M', root: '一', group: '筆劃類', count: 4, hint: '常見例字：工、原、厚、歷、丁' },
     ];
 
-    // 由 typing 資料夾內的 217 張 PNG 圖片動態建立完整輔助字型練習題庫
+    // 由 typing 資料夾內的 96 張 PNG 圖片動態建立完整輔助字型練習題庫
     const RADICAL_QUIZ_POOL = CANGJIE_RADICALS.flatMap(rad => {
       if (rad.isSpecial || !rad.count) return [];
       return Array.from({ length: rad.count }, (_, idx) => {
@@ -915,7 +916,7 @@
           key: rad.key,
           root: rad.root,
           group: rad.group,
-          type: num === 1 ? '基本字根' : '輔助字形',
+          type: rad.key === 'X' ? '難字部件' : '輔助字形',
           example: rad.hint
         };
       });
@@ -1547,7 +1548,7 @@
     function handleRadicalKeyAnswer(pressedKey) {
       if (!isSessionActive || currentMode !== 'radical' || !currentRadicalItem) return;
       const upperKey = pressedKey.toUpperCase();
-      if (!/^[A-Y]$/.test(upperKey) || upperKey === 'X') return;
+      if (!/^[A-Y]$/.test(upperKey)) return;
 
       radTotalAttempts++;
       const banner = document.getElementById('radFeedbackBanner');
@@ -1599,13 +1600,15 @@
       }
       switch (group) {
         case '哲理類':
-          return 'border-amber-200 bg-amber-50/80 hover:bg-amber-100 hover:border-amber-400';
-        case '筆畫類':
-          return 'border-sky-200 bg-sky-50/80 hover:bg-sky-100 hover:border-sky-400';
-        case '人體類':
-          return 'border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 hover:border-emerald-400';
-        case '字形類':
           return 'border-purple-200 bg-purple-50/80 hover:bg-purple-100 hover:border-purple-400';
+        case '筆劃類':
+          return 'border-orange-200 bg-orange-50/80 hover:bg-orange-100 hover:border-orange-400';
+        case '人體類':
+          return 'border-lime-300 bg-lime-50/80 hover:bg-lime-100 hover:border-lime-500';
+        case '字形類':
+          return 'border-sky-200 bg-sky-50/80 hover:bg-sky-100 hover:border-sky-400';
+        case '難字':
+          return 'border-stone-300 bg-stone-100 hover:bg-stone-200 hover:border-stone-500';
         default:
           return 'border-slate-200 bg-slate-50';
       }
